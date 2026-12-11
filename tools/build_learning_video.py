@@ -403,10 +403,10 @@ add(image_frame("s14", "4. Live app: first-time setup", "Chapter 4", CROP / "set
 add(image_frame("s15", "4. Live app: the administrator adds the team", "Chapter 4", CROP / "accounts.png", [
     "After setup you land on Accounts. Step 2: add your team.",
     "One account per person, one role each: call desk, district, laboratory, regional centre, command centre.",
-    "In demonstration mode, Add sample accounts creates all five at once.",
+    "Demo mode switch (top right) on: Add sample accounts creates all five at once.",
     "The table lists every account and its role."]),
     "After setup you land on the accounts screen. Step two is adding your team. Create one account per person, each with one role. "
-    "In demonstration mode, the add sample accounts button creates one account for every role in a single click, which is perfect for practising. Below, a table lists every account and its role.")
+    "With the demo mode switch at the top right turned on, the add sample accounts button creates one account for every role in a single click, which is perfect for practising. Below, a table lists every account and its role.")
 
 add(image_frame("s16", "4. Live app: the public report form", "Chapter 4", CROP / "report.png", [
     "No account needed. Anyone can report a concern.",
@@ -415,6 +415,14 @@ add(image_frame("s16", "4. Live app: the public report form", "Chapter 4", CROP 
     "Code to read: dashboard/views/community.py and ghs/cases/model.py (PrivacyGuard)."]),
     "Next, the public side. Anyone can report a concern, with no account. Try typing a phone number into the description. The system refuses it politely, so no personal data is ever stored. "
     "You receive a reference number to track the report later. If you want to read the code behind this screen, open dashboard views community dot py, and the privacy guard in ghs cases model dot py.")
+
+add(image_frame("s16b", "4. Live app: a rumour is received", "Chapter 4", CROP / "reportsent.png", [
+    "This is the heart of the open system: a community member shares a rumour.",
+    "They get a reference number. No name or phone number is stored.",
+    "From here the system does the work: call desk, district, laboratory, regional centre.",
+    "Code to read: CaseService.submit in ghs/cases/service.py."]),
+    "Here is the heart of the open system. A community member shares a rumour: children with a fever and a rash in a village. One press of send, and they receive a reference number. "
+    "From here the system takes over. The call desk sees the report, and it travels on to the district, the laboratory and the regional centre. The code is the submit method in ghs cases service dot py.")
 
 add(image_frame("s17", "4. Live app: the call desk", "Chapter 4", CROP / "calldesk.png", [
     "Sign in as the call desk. You see only your own screen.",

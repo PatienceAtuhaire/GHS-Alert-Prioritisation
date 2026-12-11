@@ -1,6 +1,6 @@
 """Take signed-in screenshots of every screen by driving a private headless Edge through its debugging port.
 
-Needs the app running on GHS_BASE (default http://localhost:8765) in demonstration mode (GHS_DEMO_MODE=1) with an EMPTY database (start it with GHS_DB set to a new file and pass the same GHS_DB here): the script creates the administrator, adds the sample accounts and fills demo cases itself. Uses only the `websocket-client`
+Needs the app running on GHS_BASE (default http://localhost:8765) in demonstration mode (start it with GHS_DEMO_MODE=1) with an EMPTY database (start it with GHS_DB set to a new file and pass the same GHS_DB here): the script creates the administrator, adds the sample accounts and fills demo cases itself. Uses only the `websocket-client`
 package and Edge itself, so nothing extra is downloaded.  Run:  python tools/shoot_cdp.py
 """
 from __future__ import annotations
@@ -98,6 +98,11 @@ class Browser:
         self.js(f"document.querySelector('input[aria-label={json.dumps(label)}]').focus()")
         self.send("Input.insertText", text=value)
 
+    def fill_area(self, label: str, value: str) -> None:
+        """Type a value into the multi-line text box with this label."""
+        self.js(f"document.querySelector('textarea[aria-label={json.dumps(label)}]').focus()")
+        self.send("Input.insertText", text=value)
+
     def press_enter(self) -> None:
         """Press the Enter key."""
         for kind in ("keyDown", "keyUp"):
@@ -147,7 +152,14 @@ def main() -> None:
         b.go("/", "Choose where to go")
         b.shot("home")
         b.go("/report", "What is happening?")
-        b.shot("report")
+        # a community member shares a rumour (no sign-in): the system gives a reference number
+        b.fill_area("Tell us what is happening", "Several children in our village have a fever and a red rash, and two have not been eating for days. "
+                    "It started about four days ago after a market day.")
+        b.fill("District", "Gulu")
+        b.shot("report")                                  # the filled-in form, just before sending
+        b.click_text("Send report", "button")
+        b.wait_for("Your report was received")
+        b.shot("reportsent")
         b.go("/sign-in", "Staff sign in")
         b.click_text("Sample accounts", "summary, [data-testid=stExpander] summary")
         b.shot("signin")
