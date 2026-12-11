@@ -1,0 +1,13 @@
+alert_id,district,signal_type,cases,notification_hours,severity,spread,vulnerability,verification,days_to_detect,days_to_respond,reported_on,status,region,stage
+AL001,Kampala,Suspected measles,18,13,2,4,2,3,5,6.0,2026-11-02,Risk assessed,Kampala,Closed
+AL002,Gulu,Suspected typhoid,9,49,3,2,2,3,9,,2026-11-05,Unverified,Acholi,Received
+AL003,Jinja,Suspected measles,14,19,2,2,3,5,6,5.0,2026-11-07,Risk assessed,Busoga,Closed
+AL004,Mbarara,Suspected cholera,31,30,5,3,4,3,4,5.0,2026-11-09,Risk assessed,Ankole,Closed
+AL005,Mbale,Unusual deaths,12,36,4,4,4,4,7,9.0,2026-11-11,Verified,Bugisu,Closed
+AL006,Kisoro,Viral haemorrhagic fever signal,4,8,4,5,4,4,3,4.0,2026-11-13,Risk assessed,Kigezi,Closed
+AL007,Soroti,Suspected typhoid,7,11,2,2,2,2,11,12.0,2026-11-14,Verified,Teso,Closed
+AL008,Lira,Suspected mpox,6,26,2,2,3,5,8,,2026-11-16,Verified,Lango,District verified
+AL009,Hoima,Suspected measles,10,11,2,2,2,3,6,8.0,2026-11-18,Verified,Bunyoro,Closed
+AL010,Fort Portal,Unusual deaths,15,20,4,4,4,4,5,6.0,2026-11-20,Risk assessed,Tooro,Closed
+AL011,Wakiso,Suspected anthrax,5,47,2,4,2,3,7,,2026-11-22,Verified,South Central,PHEOC escalated
+AL012,Masaka,Suspected cholera,22,27,4,3,3,3,6,7.0,2026-11-24,Risk assessed,South Central,Closed

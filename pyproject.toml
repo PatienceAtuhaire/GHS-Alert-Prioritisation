@@ -1,0 +1,22 @@
+[tool.ruff]
+line-length = 140
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "E701", "E702", "E731"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["ghs", "ui", "views"]
+
+[tool.ruff.lint.per-file-ignores]
+"dashboard/app.py" = ["E402"]
+"tests/test_views.py" = ["E402"]
+
+[tool.mypy]
+files = ["ghs"]
+ignore_missing_imports = true
+disable_error_code = ["import-untyped"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
