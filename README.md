@@ -16,7 +16,7 @@ Author: Atuhaire Patience (Access No. B41629, Reg. No. S26M19/059).
 - Three interchangeable scoring strategies, priority bands and a "Why this score?" explanation
 - 7-1-7 timeliness scorecard, bottlenecks and district analytics
 - Streamlit web interface for desktop and phone
-- 135 automated tests (97% coverage), plus a beginner path in `learn/`
+- 139 automated tests (97% coverage), plus a beginner path in `learn/`
 
 **New to the project, or running it on another laptop? Follow [`GETTING_STARTED.md`](GETTING_STARTED.md): install Python, download, start, first-use tour and troubleshooting.**
 

@@ -161,7 +161,7 @@ s = new_slide("Code quality and testing", "Rubric area: code quality (15).", (
     "The code has type hints and docstrings throughout, explicit exceptions with clear messages, and no business logic in the dashboard. "
     "One hundred and thirty five automated tests pass, with ninety seven percent coverage of the core package. The linter and the type checker report no problems. "
     "Tests cover invalid input, boundaries, the workflow state machine, permissions, privacy, password hashing and lock-out, both storage back ends, and every screen run in a headless browser."))
-stat(s, 0.6, 1.8, 2.85, "135", "automated tests passing")
+stat(s, 0.6, 1.8, 2.85, "139", "automated tests passing")
 stat(s, 3.65, 1.8, 2.85, "97%", "coverage of the core package", GREEN)
 stat(s, 6.7, 1.8, 2.85, "0", "lint (ruff) errors", ORANGE)
 stat(s, 9.75, 1.8, 3.0, "0", "type (mypy) errors", CRIT)
@@ -189,7 +189,7 @@ s = new_slide("Conclusion", "What the project delivers against the brief.", (
     "It remains a prototype, and operational use would need validated indicators and stronger security. Thank you. I welcome your questions."))
 card(s, 0.6, 1.85, 3.9, 2.6, "OOP", "Five principles, five patterns, abstract contracts and modular packages, each traceable to a file.", BRAND, 18, 14)
 card(s, 4.72, 1.85, 3.9, 2.6, "Working system", "Three scoring models, 7-1-7 evaluation, case workflow, accounts, SQLite and an explainable dashboard.", ORANGE, 18, 14)
-card(s, 8.84, 1.85, 3.9, 2.6, "Quality", "135 tests, 97% coverage, ruff and mypy clean, with errors handled and explained.", GREEN, 18, 14)
+card(s, 8.84, 1.85, 3.9, 2.6, "Quality", "139 tests, 97% coverage, ruff and mypy clean, with errors handled and explained.", GREEN, 18, 14)
 box(s, 0.6, 5.85, 12.14, 0.9, fill=BRAND)
 text(s, 0.6, 5.85, 12.14, 0.9, "Thank you.  Questions welcome.", 22, True, "FFFFFF", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
 

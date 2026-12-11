@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import secrets
 import subprocess
 import sys
 import tempfile
@@ -22,7 +23,7 @@ from ghs.accounts.demo import DEMO_PASSWORD  # noqa: E402
 
 OUT = Path(__file__).resolve().parent / "demo"
 BASE = os.environ.get("GHS_BASE", "http://localhost:8765")
-ADMIN_PASSWORD = "Recording-Admin-2026"                # test value for the throw-away recording database only
+ADMIN_PASSWORD = os.environ.get("GHS_REC_ADMIN_PASSWORD") or "Rec-" + secrets.token_urlsafe(12)   # random, for the throw-away recording database only
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 PORT = 9333
 W, H = 1400, 1500

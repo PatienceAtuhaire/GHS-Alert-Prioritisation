@@ -279,7 +279,7 @@ add(text_frame("s03", "1. The problem", "Chapter 1", "The problem and the 7-1-7 
 add(text_frame("s04", "2. The project map", "Chapter 2", "Where everything lives", [
     "ghs/   the rules, with no screens: domain, scoring, prioritisation, repository, governance, accounts, cases",
     "dashboard/   the screens: app.py builds the menu, views/ has one file per screen, ui/ is the design kit",
-    "tests/   135 automated tests that check the rules and every screen",
+    "tests/   139 automated tests that check the rules and every screen",
     "data/   the 12 synthetic alerts, plus the SQLite database created on first run",
     "docs/ report, proposal and figures   |   pitch/ decks and videos   |   tools/ scripts that rebuild them"]),
     "Open the project folder and you will see a few top level folders. The ghs package holds the rules, and it contains no screen code at all, which is why it can be tested on its own. "
@@ -473,7 +473,7 @@ add(command_frame("s22", "5. Run and test", "Chapter 5", "Run it and check it", 
     ("", "mypy")], [
     "The first run shows first-time setup. Create the administrator.",
     "Tests cover bad input, the workflow, permissions, privacy, passwords and every screen.",
-    "135 tests pass with 97% coverage of the ghs package.",
+    "139 tests pass with 97% coverage of the ghs package.",
     "Set GHS_DB to use a different database file."]),
     "To run it yourself, install the requirements, then run streamlit run dashboard slash app dot py. The first run shows first-time setup, so create the administrator. "
     "To check the quality, run pytest. One hundred and thirty five tests pass, covering bad input, the workflow, permissions, privacy, passwords, and every screen in a headless browser. "
