@@ -33,13 +33,10 @@ _DEMO_DEFAULT = os.environ.get("GHS_DEMO_MODE", "0") == "1"        # open mode b
 if os.environ.get("GHS_LOCK_MODE") == "1":                          # a real deployment can lock the mode so visitors cannot switch it
     DEMO_MODE = _DEMO_DEFAULT
 else:
-    with st.sidebar:                                                # one switch, on every page, for easy learning
-        DEMO_MODE = st.toggle("Demonstration mode", value=_DEMO_DEFAULT, key="demo_mode",
-                              help="Off (open mode): the system starts empty and runs only on community reports. "
-                                   "On: adds sample accounts, sample reports and the demo alert data so every screen has something to show.")
-        st.caption("**Demonstration mode** adds sample accounts and data for learning." if DEMO_MODE
-                   else "**Open mode**: only real community reports. Switch on demonstration mode to explore with sample data.")
-        st.caption("Switching changes what is offered, not what is stored: reports already saved stay saved.")
+    DEMO_MODE = st.toggle("Demo mode", value=_DEMO_DEFAULT, key="demo_mode",       # styled to sit inside the top bar (ui/styles.py)
+                          help="Off (open mode): the system starts empty and runs only on community reports. "
+                               "On: adds sample accounts and sample reports so every screen has something to show. "
+                               "Switching never deletes saved reports.")
 
 
 @st.cache_resource

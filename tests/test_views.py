@@ -265,13 +265,12 @@ def test_mode_toggle_switches_between_open_and_demonstration(tmp_path, monkeypat
     monkeypatch.delenv("GHS_LOCK_MODE", raising=False)
     at = AppTest.from_file(str(ROOT / "dashboard" / "app.py"), default_timeout=60).run()
     no_errors(at)
-    toggle = at.sidebar.toggle[0]
-    assert toggle.label == "Demonstration mode" and toggle.value is False
-    assert "Open mode" in " ".join(c.value for c in at.sidebar.caption)
+    toggle = at.toggle[0]
+    assert toggle.label == "Demo mode" and toggle.value is False
+    assert not at.sidebar.toggle                                   # it sits at the top of the page, not in the sidebar
     toggle.set_value(True).run()
     no_errors(at)
-    assert at.sidebar.toggle[0].value is True
-    assert "Demonstration mode** adds" in " ".join(c.value for c in at.sidebar.caption)
+    assert at.toggle[0].value is True
 
 
 def test_locked_mode_hides_the_toggle(tmp_path, monkeypatch):
@@ -280,4 +279,4 @@ def test_locked_mode_hides_the_toggle(tmp_path, monkeypatch):
     monkeypatch.setenv("GHS_LOCK_MODE", "1")
     at = AppTest.from_file(str(ROOT / "dashboard" / "app.py"), default_timeout=60).run()
     no_errors(at)
-    assert len(at.sidebar.toggle) == 0
+    assert len(at.toggle) == 0
