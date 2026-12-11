@@ -256,3 +256,28 @@ def test_open_mode_a_community_report_reaches_the_call_desk():
     at = app(body)
     no_errors(at)
     assert "No reports yet" not in texts(at)
+
+
+def test_mode_toggle_switches_between_open_and_demonstration(tmp_path, monkeypatch):
+    """The sidebar toggle switches the whole app between open mode and demonstration mode."""
+    monkeypatch.setenv("GHS_DB", str(tmp_path / "t.db"))
+    monkeypatch.delenv("GHS_DEMO_MODE", raising=False)
+    monkeypatch.delenv("GHS_LOCK_MODE", raising=False)
+    at = AppTest.from_file(str(ROOT / "dashboard" / "app.py"), default_timeout=60).run()
+    no_errors(at)
+    toggle = at.sidebar.toggle[0]
+    assert toggle.label == "Demonstration mode" and toggle.value is False
+    assert "Open mode" in " ".join(c.value for c in at.sidebar.caption)
+    toggle.set_value(True).run()
+    no_errors(at)
+    assert at.sidebar.toggle[0].value is True
+    assert "Demonstration mode** adds" in " ".join(c.value for c in at.sidebar.caption)
+
+
+def test_locked_mode_hides_the_toggle(tmp_path, monkeypatch):
+    """GHS_LOCK_MODE=1 removes the toggle so visitors cannot change the mode."""
+    monkeypatch.setenv("GHS_DB", str(tmp_path / "t.db"))
+    monkeypatch.setenv("GHS_LOCK_MODE", "1")
+    at = AppTest.from_file(str(ROOT / "dashboard" / "app.py"), default_timeout=60).run()
+    no_errors(at)
+    assert len(at.sidebar.toggle) == 0

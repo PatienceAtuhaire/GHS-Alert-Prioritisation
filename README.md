@@ -49,7 +49,8 @@ The system starts **empty**: it runs on what the community reports, with no pre-
 and share a rumour (as a community member would), then follow it through the menu:
 **Response team > Call desk > District team > Laboratory > Regional centre**, then
 **Management > Command centre**, which ranks and explains the live reports.
-To explore with sample reports and accounts instead, start with `GHS_DEMO_MODE=1` (PowerShell: `$env:GHS_DEMO_MODE=1`).
+To explore with sample reports and accounts instead, switch on **Demonstration mode** with the toggle in the left sidebar (on every page).
+To start in demonstration mode set `GHS_DEMO_MODE=1`; to hide the toggle in a real deployment set `GHS_LOCK_MODE=1`.
 
 ## Run the tests
 
@@ -103,7 +104,7 @@ administrator account. Setup then closes for good. The administrator signs in, o
 staff account (call desk, district, laboratory, regional centre, command centre, or more administrators). Nobody else can
 create accounts.
 
-By default the app runs in **open mode**: no sample data, no sample accounts. Start it with `GHS_DEMO_MODE=1` for demonstration mode, where the
+By default the app runs in **open mode**: no sample data, no sample accounts. The sidebar toggle (or `GHS_DEMO_MODE=1`) switches to demonstration mode, where the
 administrator gets an "Add sample accounts" button (one account per role, shared demo password shown on the sign-in page) and the
 Home and work desks offer "Add 5 sample reports". Accounts can also be added with
 `python -m ghs.accounts.admin <username> "<Full name>" <admin|call_desk|district|lab|pheoc|analyst>`.
@@ -118,4 +119,4 @@ large multi-server deployment. Phone numbers and e-mail addresses are rejected s
 ## Important note
 
 This is a demonstration system running on synthetic data. Scores support decision-making; they are not diagnoses or outbreak
-declarations. Before real use, keep open mode (the default), choose strong administrator credentials and review the limits above.
+declarations. Before real use, keep open mode (the default), set `GHS_LOCK_MODE=1` to hide the toggle, choose strong administrator credentials and review the limits above.
