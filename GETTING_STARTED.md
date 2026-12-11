@@ -78,7 +78,6 @@ Click the black window and press **Ctrl + C** (or just close the window). Your d
 ## Run the tests (optional)
 
 ```
-.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .venv\Scripts\python.exe -m pytest -q
 ```
 
@@ -102,5 +101,4 @@ Stop the app, delete the file `data\ghs.db`, and start it again. You will be ask
 ## Where to read next
 
 - `README.md`: what the project is, the folder layout and the quality checks.
-- `learn/README.md`: a 30-minute beginner path through the five OOP ideas, with exercises.
-- `docs/README.md`: the proposal, the 12-page report, the presentations and the videos.
+- `docs/README.md`: the proposal, the 12-page report and the course presentation.

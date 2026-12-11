@@ -7,8 +7,6 @@ data/cases.json
 data/audit_log.jsonl
 *.tmp
 ~$*
-docs/presentation/*.mp4
-tools/demo/
 
 # Local environment and business data: never upload
 .venv/

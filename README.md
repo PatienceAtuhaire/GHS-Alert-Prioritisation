@@ -16,7 +16,7 @@ Author: Atuhaire Patience (Access No. B41629, Reg. No. S26M19/059).
 - Three interchangeable scoring strategies, priority bands and a "Why this score?" explanation
 - 7-1-7 timeliness scorecard, bottlenecks and district analytics
 - Streamlit web interface for desktop and phone
-- 139 automated tests (97% coverage), plus a beginner path in `learn/`
+- 139 automated tests (97% coverage)
 
 **New to the project, or running it on another laptop? Follow [`GETTING_STARTED.md`](GETTING_STARTED.md): install Python, download, start, first-use tour and troubleshooting.**
 
@@ -57,20 +57,21 @@ To start in demonstration mode set `GHS_DEMO_MODE=1`; to hide the toggle in a re
 ## Run the tests
 
 ```powershell
-pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+Optional quality checks (extra tools, not needed to run the app):
+
+```powershell
+pip install ruff mypy pytest-cov
 python -m pytest -q --cov=ghs
-ruff check ghs dashboard tests learn
+ruff check ghs dashboard tests
 python -m mypy
 ```
 
-## New to OOP? Start with Level 1
-
-Open [`learn/README.md`](learn/README.md): a 30-minute, plain-Python version of the five OOP ideas with tests and exercises.
-[`learn/SKIP_FOR_NOW.md`](learn/SKIP_FOR_NOW.md) says what to ignore on a first read of the full project.
-
 ## Project documents
 
-Open [`docs/README.md`](docs/README.md) for the proposal, the 12-page report, the course presentation and the pitch deck.
+Open [`docs/README.md`](docs/README.md) for the proposal, the 12-page report and the course presentation.
 
 ## Project layout
 
@@ -90,9 +91,7 @@ dashboard/                the screens
   ui/                     design system: theme (colours), icons, styles (CSS), roles (wording),
                           widgets (badges, KPI cards, header), case_view (journey, stepper, timeline)
 data/alerts.csv           12 synthetic alerts (demo data); the SQLite database data/ghs.db is created on first run
-learn/                    Level 1: beginner path with 4 small files, tests and exercises
 docs/                     proposal, report and presentation (see docs/README.md)
-tools/                    scripts that rebuild the report, figures, decks and videos (not needed to run the app)
 tests/                    test_core, test_cases, test_views (headless Streamlit), test_icons
 ```
 
