@@ -128,12 +128,14 @@ p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
 p.add_run("An object-oriented Python dashboard that ranks public-health alerts and measures them against the 7-1-7 target").italic = True
 T([["Student", "Atuhaire Patience (Access No. B41629, Reg. No. S26M19/059)", "Programme", "MSc Data Science and Analytics"],
    ["Course", "CSC8101 Object-Oriented Programming, Uganda Christian University", "Date", "December 2026"],
-   ["Source code", "GitHub: https://github.com/PatienceAtuhaire/GHS-Alert-Prioritisation", "Run", "Double-click run.bat (see GETTING_STARTED.md)"]],
+   ["Source code", "GitHub: https://github.com/PatienceAtuhaire/GHS-Alert-Prioritisation", "", ""]],
   [2.3, 5.6, 2.3, 5.8], hdr=False, size=10)
 _cell = d.tables[0].cell(2, 1).paragraphs[0]
 for _r in list(_cell.runs): _r._r.getparent().remove(_r._r)
 _cell.add_run("GitHub: ").font.size = Pt(10)
 link(_cell, "https://github.com/PatienceAtuhaire/GHS-Alert-Prioritisation", "github.com/PatienceAtuhaire/GHS-Alert-Prioritisation")
+_merged = d.tables[0].cell(2, 1).merge(d.tables[0].cell(2, 3))          # the link takes the rest of the row
+for _extra in _merged.paragraphs[1:]: _extra._p.getparent().remove(_extra._p)
 contents()
 
 
