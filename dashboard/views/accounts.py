@@ -14,14 +14,18 @@ ASSIGNABLE = [Role.CALL_DESK, Role.DISTRICT, Role.LAB, Role.PHEOC, Role.ANALYST,
 def render(auth: AuthService, admin: User, demo_mode: bool) -> None:
     """Draw the accounts screen for the signed-in administrator."""
     topbar("Accounts", "Create staff accounts and see who can sign in.", [("shield", "Administrator only")], active=Role.ADMIN)
+    # only an administrator can list accounts; anyone else would get a PermissionError
     users = auth.list_users(admin)
+    # a one-time message left by the previous action (shown once, then removed)
     flash = st.session_state.pop("account_flash", None)
     if flash:
         callout("check-circle", "Account created", flash)
+    # only the administrator exists so far: remind them to add the team
     if len(users) == 1:
         callout("info", "Step 2 of 2: add your team", "Create one account for each person: call desk, district, laboratory, regional centre and command centre.")
 
     section("users", "Create an account", "Each person gets one role and one screen")
+    # a form sends all its fields together when the button is pressed
     with st.form("new_account", clear_on_submit=True):
         left, right = st.columns(2)
         username = left.text_input("Username", help="3-32 characters: letters, numbers, dot, dash or underscore")
@@ -31,6 +35,7 @@ def render(auth: AuthService, admin: User, demo_mode: bool) -> None:
         sent = st.form_submit_button("Create account", type="primary")
     if sent:
         try:
+            # the service checks the rules (username, role, password length)
             created = auth.create_account(admin, username, name, role, password)
         except (ValueError, PermissionError) as error:
             callout("alert", "Could not create the account", str(error), "warn")
@@ -39,9 +44,11 @@ def render(auth: AuthService, admin: User, demo_mode: bool) -> None:
             st.rerun()
 
     section("shield", "Existing accounts", f"{len(users)} in total")
+    # a table of every account (passwords are never shown, only hashed in the database)
     st.dataframe([{"Username": u.username, "Name": u.display_name, "Role": ROLE_META[u.role].title} for u in users],
                  hide_index=True, width="stretch")
 
+    # the sample-accounts button exists only when Demo mode is on
     if demo_mode:
         with st.expander("Demonstration mode: add sample accounts"):
             st.write(f"Adds the missing sample accounts (call desk, district, laboratory, regional centre, command centre). Their password is `{DEMO_PASSWORD}`. Real deployments turn this off.")

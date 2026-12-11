@@ -55,13 +55,16 @@ class Timeliness717:
     def evaluate(self, alert: Alert) -> Result717:
         """Compare one alert with the targets and name the bottleneck."""
         t = self.target
+        # did each step meet its target? True means on time
         d = alert.days_to_detect <= t.detect_days
         n = alert.notification_hours <= t.notify_hours
+        # None means the response is still open
         resp = alert.days_to_respond
         r = None if resp is None else resp <= t.respond_days
         # a step counts as missed only when it is known to be late (an open response is not "missed" yet)
         missed = [name for name, ok in
                   ((Bottleneck.DETECT, d), (Bottleneck.NOTIFY, n), (Bottleneck.RESPOND, r is not False)) if not ok]
+        # name the bottleneck: several late steps, one late step, still waiting, or all on time
         if len(missed) > 1:
             b = Bottleneck.MULTIPLE
         elif missed:
@@ -70,5 +73,6 @@ class Timeliness717:
             b = Bottleneck.PENDING
         else:
             b = Bottleneck.NONE
+        # total time from emergence to the end of the response, in days
         total = None if resp is None else alert.days_to_detect + alert.notification_hours / 24 + resp
         return Result717(alert.alert_id, d, n, r, b, total)

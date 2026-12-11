@@ -56,12 +56,14 @@ class AlertWorkflow:
 
     def __post_init__(self) -> None:
         """Record the starting stage in the history."""
+        # every case starts with its first stage already in the history
         if not self.history:
             self.history.append(Transition(self.stage, datetime.now(timezone.utc)))
 
     @property
     def is_terminal(self) -> bool:
         """True when no further move is possible (Closed or Dismissed)."""
+        # a stage with no allowed next stage is the end of the road
         return not ALLOWED[self.stage]
 
     def can_advance(self, to: Stage) -> bool:
@@ -70,13 +72,16 @@ class AlertWorkflow:
 
     def advance(self, to: Stage, note: str = "", at: datetime | None = None) -> Stage:
         """Move to stage `to` and record it. Raises ValueError for a jump that is not allowed."""
+        # the ALLOWED table above decides which moves are legal
         if not self.can_advance(to):
             raise ValueError(f"Illegal transition {self.stage.value} -> {to.value}")
         self.stage = to
+        # keep a timestamped record of every move
         self.history.append(Transition(to, at or datetime.now(timezone.utc), note))
         return self.stage
 
     def hours_in_stage(self, now: datetime | None = None) -> float:
         """How long the case has been waiting in its current stage, in hours."""
         now = now or datetime.now(timezone.utc)
+        # convert seconds to hours
         return round((now - self.history[-1].at).total_seconds() / 3600, 2)

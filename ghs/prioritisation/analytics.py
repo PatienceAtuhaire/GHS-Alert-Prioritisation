@@ -19,6 +19,7 @@ class AlertAnalytics:
         if d.empty:
             return {"total": 0, "mean_score": 0.0, "mean_delay": 0.0,
                     **{k.lower(): 0 for k in LEVELS}}
+        # how many alerts at each priority
         counts = d["priority"].value_counts()
         return {"total": len(d), "mean_score": round(d["score"].mean(), 2),
                 "mean_delay": round(d["notification_hours"].mean(), 2),
@@ -26,6 +27,7 @@ class AlertAnalytics:
 
     def priority_distribution(self) -> pd.DataFrame:
         """Number of alerts per priority level (levels with none show 0)."""
+        # reindex so levels with no alerts still show 0
         c = self._df["priority"].value_counts().reindex(LEVELS, fill_value=0)
         return c.rename_axis("priority").reset_index(name="alerts")
 
@@ -44,7 +46,9 @@ class AlertAnalytics:
         d = self._df
         if d.empty:
             return {"detect": 0.0, "notify": 0.0, "respond": 0.0, "all": 0.0, "closed": 0}
+        # only finished responses can be judged against the respond target
         closed = d[d["respond_met"].notna()]
+        # percentage of True values, or 0 when there is nothing to measure
         pct = lambda s: round(float(s.mean()) * 100, 1) if len(s) else 0.0
         return {
             "detect": pct(d["detect_met"].astype(float)),
@@ -71,6 +75,7 @@ class AlertAnalytics:
     # ---- workflow ------------------------------------------------------
     def stage_counts(self) -> pd.DataFrame:
         """Number of alerts at each workflow stage."""
+        # list the stages in workflow order
         order = [x.value for x in Stage]
         c = self._df["stage"].value_counts().reindex(order, fill_value=0)
         return c.rename_axis("stage").reset_index(name="alerts")
@@ -78,5 +83,6 @@ class AlertAnalytics:
     def open_critical(self) -> pd.DataFrame:
         """Critical/High alerts not yet at PHEOC, responding or closed: escalation watch-list."""
         d = self._df
+        # still early in the workflow: not yet at the regional centre
         early = d["stage"].isin(["Received", "Desk verified", "District verified"])
         return d[early & d["priority"].isin(["Critical", "High"])]

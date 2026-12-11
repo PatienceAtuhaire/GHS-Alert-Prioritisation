@@ -39,6 +39,7 @@ from ui import (
 
 def human_age(since: datetime) -> str:
     """'5 min ago', '3 h ago' or '2 days ago'."""
+    # how long ago the report arrived
     seconds = (datetime.now(timezone.utc) - since).total_seconds()
     if seconds < 3600:
         return f"{max(1, int(seconds // 60))} min ago"
@@ -55,6 +56,7 @@ def render(service: CaseService, role: Role, actor: str = "", demo: bool = True)
 
     # ---- three numbers: waiting for this role, done by this role, all reports
     everyone = service.cases()
+    # count the events in every case that were done by this role
     done_by_role = sum(1 for case in everyone for event in case.events if event.role is role)
     columns = st.columns(3)
     columns[0].markdown(kpi("inbox", "Waiting for you", str(len(inbox)), "cases need your action", "High" if inbox else None, ORANGE), unsafe_allow_html=True)
@@ -79,6 +81,7 @@ def render(service: CaseService, role: Role, actor: str = "", demo: bool = True)
 
     # ---- either the opened case or the inbox list
     open_key = f"open_{role.name}"                                              # remembers which case this role has open
+    # is a case open? Streamlit forgets variables on each click, so the choice is kept in session_state
     case = next((c for c in inbox if c.case_id == st.session_state.get(open_key)), None)
     if case is not None:
         if st.button("← Back to inbox", key=f"back_{role.name}", icon=":material/inbox:"):
@@ -154,11 +157,13 @@ def _case_panel(service: CaseService, role: Role, case: AlertCase, open_key: str
 def _decision_form(service: CaseService, role: Role, case: AlertCase, open_key: str, actor: str = "") -> None:
     """Let the role pick one of the actions the policy allows, fill what it needs, and confirm."""
     section("check-circle", "Your decision", "Choose one and add a short note", "#E8F5E9", GREEN)
+    # the permission policy decides which actions this role sees
     actions = service.policy.actions_for(role, case)
     if not actions:
         callout("info", "Nothing for you to do here", "This case is waiting for another team.")
         return
 
+    # show friendly labels; look the action up from the chosen label
     labels = {action.label: action for action in actions}
     choice = st.radio("What do you want to do?", list(labels), key=f"act_{case.case_id}_{role.name}")
     action = labels[choice]
@@ -175,6 +180,7 @@ def _decision_form(service: CaseService, role: Role, case: AlertCase, open_key: 
 
     if st.button("Confirm", type="primary", key=f"go_{case.case_id}_{action.key}", icon=":material/check:"):
         try:
+            # the service applies the rules and saves; a broken rule raises an error
             updated = service.perform(case.case_id, role, action.key, note, assessment, lab, actor)
         except (ValueError, PermissionError) as error:
             callout("alert", "Could not save", str(error), "warn")             # e.g. a required note is missing

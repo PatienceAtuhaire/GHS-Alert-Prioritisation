@@ -35,8 +35,10 @@ def journey(active: Role | None = None, compact: bool = False) -> None:
 
 def stage_stepper(case: AlertCase) -> None:
     """Progress of one case through the stages: done, current (outlined) or not yet."""
+    # stages this case has already been through
     reached = {Stage.RECEIVED} | {event.to_stage for event in case.events}
     html = ""
+    # draw one box per stage along the normal route
     for stage in PIPELINE:
         done = stage in reached
         current = stage is case.stage
@@ -49,8 +51,10 @@ def stage_stepper(case: AlertCase) -> None:
 
 def timeline(case: AlertCase, show_notes: bool = True) -> None:
     """Vertical history of a case: when it arrived and every action taken, who took it, and their note."""
+    # the first entry is always the arrival of the report
     items = [f'<div class="ev"><span class="dot">{tile("inbox", t.TINT, t.BRAND, 30)}</span><div class="who">Report received</div>'
              f'<div class="when">{fmt_when(case.received_at)} · via {case.channel}</div></div>']
+    # then one entry per action taken, in order
     for event in case.events:
         icon = STAGE_ICON.get(event.to_stage.value, "search")
         note = f'<div class="note">{event.note}</div>' if (show_notes and event.note) else ""

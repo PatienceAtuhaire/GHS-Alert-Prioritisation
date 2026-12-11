@@ -47,7 +47,7 @@ ROOT = Path(__file__).resolve().parents[2]      # project root (holds data/)
 
 
 def render(service: CaseService, demo: bool = True) -> None:
-    """Draw the command centre: sidebar controls, then the four tabs."""
+    """Draw the command centre: a settings panel, then the four tabs."""
     header = st.container()          # filled once data is loaded, but drawn first so the page opens with its title
     # ------------------------------------------------------------------ sidebar (plain language)
     def sb_head(icon: str, text: str) -> None:
@@ -74,11 +74,13 @@ def render(service: CaseService, demo: bool = True) -> None:
                             help="Weighted = balanced risk. Urgency = quick triage by severity, cases and delay. "
                                  "Risk + 7-1-7 = adds points for every missed target.")
         st.caption(STRATEGIES[name]().describe())
+        # start with the standard weights; the user may change them below
         weights = dict(DEFAULT_WEIGHTS)
         if name in ("Weighted Risk Score", "Risk + 7-1-7 Escalation"):
             if st.toggle("Change how much each factor counts"):
                 raw = {k: st.slider(k, 0, 100, int(v * 100), 5) for k, v in DEFAULT_WEIGHTS.items()}
                 tot = sum(raw.values())
+                # the weights must add up to exactly 100%
                 if tot == 100:
                     weights = {k: v / 100 for k, v in raw.items()}
                 else:
@@ -94,6 +96,7 @@ def render(service: CaseService, demo: bool = True) -> None:
     # ------------------------------------------------------------------ logic wiring
     audit = AuditLog(str(ROOT / "data" / "audit_log.jsonl"))
     try:
+        # choose where the alerts come from: an uploaded file, live reports, or the demo file
         if up:
             report = CsvAlertRepository(up).load()
         elif source == "Live reports":
@@ -111,12 +114,17 @@ def render(service: CaseService, demo: bool = True) -> None:
                 "Start with Public > Report a concern." + (" Or choose Demo data in the settings." if demo else ""))
         return
 
+    # pick the scoring strategy by name; the engine below works with any of them
     strategy = (WeightedRiskScorer(weights) if name == "Weighted Risk Score"
                 else Timeliness717Scorer(WeightedRiskScorer(weights)) if name == "Risk + 7-1-7 Escalation"
                 else STRATEGIES[name]())
+    # the engine scores, classifies and checks 7-1-7 for every alert
     engine = PrioritizationEngine(strategy, timeliness=Timeliness717(Target717(t_det, t_not, t_res)), audit=audit)
+    # one table of all alerts, most urgent first
     ranked = engine.rank(report.alerts)
+    # the user's filter hides some priority levels in the lists and charts
     view = ranked[ranked["priority"].isin(levels)]
+    # summary numbers and 7-1-7 percentages are worked out from the ranked table
     an = AlertAnalytics(ranked)
     S, C = an.summary(), an.compliance_717()
 
@@ -126,6 +134,7 @@ def render(service: CaseService, demo: bool = True) -> None:
                [("gauge", strategy.name()), ("bell", f"{S['total']} alerts"), ("globe", "Live reports" if source == "Live reports" else "Demo data")],
                active=Role.ANALYST)
 
+    # rows that could not be used are listed, never silently dropped
     if report.errors:
         with st.expander(f"{report.rejected} row(s) could not be used (click to see why)"):
             for e in report.errors:

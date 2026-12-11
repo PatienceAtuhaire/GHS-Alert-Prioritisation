@@ -24,6 +24,7 @@ class AlertScoringStrategy(ABC):
     def explain(self, alert: Alert) -> dict[str, float]:
         """Per-component contribution to the score (transparency).
         Default: a single opaque component; subclasses should override."""
+        # a simple default: one lump sum. Subclasses give a breakdown per factor
         return {"Total": self.score(alert)}
 
     def __repr__(self) -> str:

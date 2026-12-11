@@ -19,6 +19,7 @@ STAFF_STEPS = ["The **administrator** is created first, on the first-time setup 
 def render() -> None:
     """Draw the guide."""
     topbar("How to use this app", "Find your way around in a minute.", [("target", "7-1-7 target")])
+    # two columns: one guide for the public, one for staff
     left, right = st.columns(2)
     with left, st.container(border=True):
         section("users", "I am a member of the public", "No account needed")
@@ -28,4 +29,4 @@ def render() -> None:
         section("shield", "I am health staff", "Account needed")
         for i, step in enumerate(STAFF_STEPS, 1):
             st.markdown(f"**{i}.** {step}")
-    callout("info", "Try it end to end", "Sign in as the demo call desk, open a case and verify it. Then sign out, sign in as the district user and continue the same case.")
+    callout("info", "Try it end to end", "Sign in as the call desk (the sample account in Demo mode), open a case and verify it. Then sign out, sign in as the district user and continue the same case.")

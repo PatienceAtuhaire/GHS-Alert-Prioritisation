@@ -22,8 +22,10 @@ class VerificationStatus(str, Enum):
 # ---- small validators: each returns the cleaned value or raises ValueError with a clear message
 def _rating(name: str, value: float) -> float:
     """A number from 1 to 5, or ValueError."""
+    # bool is a kind of int in Python, so True/False are rejected explicitly
     if not isinstance(value, (int, float)) or isinstance(value, bool):
         raise ValueError(f"{name} must be numeric, got {value!r}")
+    # ratings use a scale of 1 (low) to 5 (high)
     if not 1 <= value <= 5:
         raise ValueError(f"{name} must be within 1-5, got {value}")
     return float(value)
@@ -31,6 +33,7 @@ def _rating(name: str, value: float) -> float:
 
 def _non_negative(name: str, value: float | None) -> float | None:
     """A number that is zero or more (None is allowed and passed through), or ValueError."""
+    # None means 'not known yet' (for example, the response is still open)
     if value is None:
         return None
     if isinstance(value, bool) or not isinstance(value, (int, float)):
@@ -44,6 +47,7 @@ def _text(name: str, value: str) -> str:
     """A non-empty string with spaces trimmed, or ValueError."""
     if not isinstance(value, str) or not value.strip():
         raise ValueError(f"{name} must be a non-empty string")
+    # trim stray spaces
     return value.strip()
 
 
@@ -82,6 +86,7 @@ class Alert:
         s(self, "alert_id", _text("alert_id", self.alert_id))
         s(self, "district", _text("district", self.district))
         s(self, "signal_type", _text("signal_type", self.signal_type))
+        # cases must be a whole number, zero or more
         cases = _non_negative("cases", self.cases)
         if cases is None:
             raise ValueError("cases is required")
@@ -89,6 +94,7 @@ class Alert:
             raise ValueError("cases must be a whole number")
         s(self, "cases", int(cases))
         s(self, "notification_hours", _non_negative("notification_hours", self.notification_hours))
+        # all four ratings are checked the same way
         for f in ("severity", "spread", "vulnerability", "verification"):
             s(self, f, _rating(f, getattr(self, f)))
         s(self, "days_to_detect", _non_negative("days_to_detect", self.days_to_detect))
@@ -97,6 +103,7 @@ class Alert:
             s(self, "status", VerificationStatus(self.status))
         if not isinstance(self.stage, Stage):
             s(self, "stage", Stage(self.stage))
+        # a closed case must say how long the response took
         if self.stage is Stage.CLOSED and self.days_to_respond is None:
             raise ValueError("a Closed alert must record days_to_respond")
         if self.region is not None:
@@ -105,6 +112,7 @@ class Alert:
     @property
     def timeliness_score(self) -> float:
         """T = max(0, min(100, 100 - 1.5 x notification hours))  (report s9.1)."""
+        # faster notification gives a higher score: 0 hours = 100, about 67 hours or more = 0
         return max(0.0, min(100.0, 100.0 - 1.5 * self.notification_hours))
 
     @property

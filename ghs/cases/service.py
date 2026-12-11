@@ -37,6 +37,7 @@ class CaseService:
     def submit(self, *, signal_type: str, description: str, region: str, district: str, cases: int, onset: date,
                subcounty: str = "", setting: str = "", channel: str = "Web form") -> AlertCase:
         """Save a new community report and return it (with its RPT-0001 style reference)."""
+        # creating the case checks the report (no personal data, valid dates)
         case = AlertCase(case_id=self._repo.next_id(), signal_type=signal_type, description=description, region=region,
                          district=district.strip(), subcounty=subcounty.strip(), setting=setting, channel=channel,
                          cases=int(cases), onset=onset, received_at=self._clock())
@@ -46,7 +47,9 @@ class CaseService:
 
     def track(self, case_id: str) -> dict:
         """What the public may see: stage and dates only. Never internal notes or scores."""
+        # forgiving lookup: ignore spaces and capital letters
         case = self._repo.get(case_id.strip().upper())
+        # the public sees only stages and dates, never internal notes or scores
         steps = [{"stage": Stage.RECEIVED, "at": case.received_at}] + \
                 [{"stage": e.to_stage, "at": e.at} for e in case.events if e.changes_stage]
         return {"case_id": case.case_id, "stage": case.stage, "message": PUBLIC_STAGE_TEXT[case.stage],
@@ -55,6 +58,7 @@ class CaseService:
     # ---- staff -----------------------------------------------------
     def cases(self) -> list[AlertCase]:
         """All cases, newest first."""
+        # newest first
         return sorted(self._repo.all(), key=lambda c: c.received_at, reverse=True)
 
     def get(self, case_id: str) -> AlertCase:
@@ -69,7 +73,9 @@ class CaseService:
                 assessment: Assessment | None = None, lab: LabResult | None = None, actor: str = "") -> AlertCase:
         """Carry out an action as a role, save the case and write the audit log. Returns the updated case."""
         case = self._repo.get(case_id)
+        # the action object checks the rules, so this method does not need to
         action = self.policy.get(action_key)
+        # if a rule is broken this raises an error and nothing is saved
         action.apply(case, role, self._clock(), note, assessment, lab)
         self._repo.save(case)
         self._log("case_action", case=case_id, role=role.value, actor=actor, step=action_key, stage=case.stage.value)
@@ -79,6 +85,7 @@ class CaseService:
     def alerts(self) -> list[Alert]:
         """Every case that has an assessment, converted to a scorable Alert."""
         now = self._clock()
+        # cases without an assessment give None and are left out
         return [a for a in (c.to_alert(now) for c in self.cases()) if a is not None]
 
     def awaiting_assessment(self) -> int:
@@ -88,12 +95,14 @@ class CaseService:
     # ---- demo ------------------------------------------------------
     def seed_samples(self) -> int:
         """Adds a handful of sample community rumours (no personal data) so the screens can be tried at once."""
+        # five made-up reports with no personal data, for trying the screens
         today = local_date(self._clock())
         samples = [("Viral haemorrhagic fever signal", "Kigezi", "Kisoro", 4, 3, "Several people with bleeding and high fever, one died yesterday."),
                    ("Suspected cholera", "Ankole", "Mbarara", 25, 2, "Many people with watery diarrhoea and vomiting after a funeral gathering."),
                    ("Unusual deaths", "Bugisu", "Mbale", 6, 5, "Six deaths in one village in a week with similar signs."),
                    ("Suspected measles", "Acholi", "Gulu", 9, 6, "Children with rash and fever at the same primary school."),
                    ("Suspected anthrax", "Bunyoro", "Hoima", 3, 4, "Cattle died suddenly and people who handled the meat have skin sores.")]
+        # each one goes through the normal submit(), so it is checked like a real report
         for sig, region, district, n, days_ago, text in samples:
             self.submit(signal_type=sig, description=text, region=region, district=district, cases=n,
                         onset=today - timedelta(days=days_ago), setting="Community / village", channel="SMS (6767)")

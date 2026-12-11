@@ -17,6 +17,7 @@ class SqliteCaseRepository(CaseRepository):
         self._path = Path(path)
         self._path.parent.mkdir(parents=True, exist_ok=True)
         with self._connect() as db:
+            # one row per case: its reference and the whole case saved as JSON text
             db.execute("CREATE TABLE IF NOT EXISTS cases (case_id TEXT PRIMARY KEY, body TEXT NOT NULL)")
 
     def _connect(self) -> sqlite3.Connection:
@@ -27,6 +28,7 @@ class SqliteCaseRepository(CaseRepository):
         """Every stored case."""
         db = self._connect()
         try:
+            # read every saved case, ordered by reference
             rows = db.execute("SELECT body FROM cases ORDER BY case_id").fetchall()
         finally:
             db.close()
@@ -46,4 +48,5 @@ class SqliteCaseRepository(CaseRepository):
     def save(self, case: AlertCase) -> None:
         """Insert or update one case."""
         with self._connect() as db:
+            # insert a new case or replace the old version of the same case
             db.execute("INSERT OR REPLACE INTO cases VALUES (?, ?)", (case.case_id, json.dumps(case.to_dict())))

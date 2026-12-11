@@ -15,9 +15,11 @@ class AuditLog:
 
     def record(self, action: str, **details) -> dict:
         """Add one entry (action name plus any details) and return it."""
+        # a timestamp (UTC) plus the action and its details
         event = {"ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                  "action": action, **details}
         self._events.append(event)
+        # also save to the file, one JSON object per line
         if self._path:
             self._path.parent.mkdir(parents=True, exist_ok=True)
             with self._path.open("a", encoding="utf-8") as fh:
@@ -27,4 +29,5 @@ class AuditLog:
     @property
     def events(self) -> list[dict]:
         """A copy of all entries recorded in this session."""
+        # a copy, so the log cannot be changed from outside
         return list(self._events)

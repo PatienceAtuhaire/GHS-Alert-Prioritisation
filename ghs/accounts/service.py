@@ -26,12 +26,14 @@ class AuthService:
     def create_user(self, username: str, display_name: str, role: Role, password: str) -> User:
         """Add a staff account. Raises ValueError for a bad username, role or weak password."""
         username = username.strip().lower()
+        # short names with letters, numbers, dot, dash or underscore only
         if not _USERNAME.match(username):
             raise ValueError("Username must be 3-32 characters: letters, numbers, dot, dash or underscore")
         if role is Role.COMMUNITY:
             raise ValueError("Community members report without an account")
         if not display_name.strip():
             raise ValueError("Display name is required")
+        # only the hash is stored, never the password
         user = User(username, display_name.strip(), role, hash_password(password))
         self._users.save(user)
         return user
@@ -45,6 +47,7 @@ class AuthService:
 
         Refuses (PermissionError) once any account exists, so nobody can use setup to take over a running system.
         """
+        # setup works only once, so nobody can use it to take over a running system
         if self.has_users():
             raise PermissionError("Setup is finished. Sign in as an administrator to add accounts.")
         return self.create_user(username, display_name, Role.ADMIN, password)
@@ -53,6 +56,7 @@ class AuthService:
         """Add a staff account on behalf of `actor`. Only an administrator may do this (PermissionError otherwise)."""
         if actor.role is not Role.ADMIN:
             raise PermissionError("Only an administrator can create accounts")
+        # usernames must be unique
         if self._users.get(username.strip().lower()):
             raise ValueError("That username is already taken")
         return self.create_user(username, display_name, role, password)
@@ -66,6 +70,7 @@ class AuthService:
     def locked(self, username: str) -> bool:
         """True while this username has had too many wrong attempts recently."""
         now = self._clock()
+        # forget wrong attempts older than the lock time
         recent = [t for t in self._failures.get(username, []) if now - t < LOCK_SECONDS]
         self._failures[username] = recent
         return len(recent) >= MAX_FAILURES
@@ -76,14 +81,17 @@ class AuthService:
         The answer is the same for "no such user" and "wrong password", so it never reveals which usernames exist.
         """
         username = username.strip().lower()
+        # too many recent failures: refuse even a correct password for a while
         if self.locked(username):
             raise PermissionError("Too many wrong attempts. Please wait a few minutes and try again.")
         user = self._users.get(username)
         # verify against a dummy hash when the user is missing so both paths take about the same time
         stored = user.password_hash if user else "pbkdf2_sha256$1$00$00"
         ok = verify_password(password, stored)
+        # success clears the failure count
         if user and ok:
             self._failures.pop(username, None)
             return user
+        # remember this failed attempt
         self._failures.setdefault(username, []).append(self._clock())
         return None

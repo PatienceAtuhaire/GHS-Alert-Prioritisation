@@ -20,10 +20,12 @@ def render(auth: AuthService) -> User | None:
         again = st.text_input("Repeat password", type="password", autocomplete="new-password")
         sent = st.form_submit_button("Create administrator", type="primary")
     if sent:
+        # check the two typed passwords match before creating anything
         if password != again:
             callout("alert", "Passwords do not match", "Type the same password twice.", "warn")
         else:
             try:
+                # works only while no account exists yet
                 return auth.create_first_admin(username, name, password)
             except (ValueError, PermissionError) as error:
                 callout("alert", "Could not create the account", str(error), "warn")

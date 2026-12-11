@@ -61,8 +61,10 @@ class SqliteUserRepository(UserRepository):
     def __init__(self, path: str | Path) -> None:
         """Remember the database file and make sure the users table exists."""
         self._path = Path(path)
+        # create the data folder if it does not exist yet
         self._path.parent.mkdir(parents=True, exist_ok=True)
         with self._connect() as db:
+            # the table is created once; later runs keep it
             db.execute("CREATE TABLE IF NOT EXISTS users (username TEXT PRIMARY KEY, display_name TEXT NOT NULL, "
                        "role TEXT NOT NULL, password_hash TEXT NOT NULL)")
 
@@ -79,6 +81,7 @@ class SqliteUserRepository(UserRepository):
         """The account with this username, or None."""
         db = self._connect()
         try:
+            # the ? is filled in safely by SQLite, which prevents SQL injection
             row = db.execute("SELECT username, display_name, role, password_hash FROM users WHERE username = ?", (username,)).fetchone()
         finally:
             db.close()

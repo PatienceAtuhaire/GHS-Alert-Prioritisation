@@ -29,6 +29,7 @@ class WeightedRiskScorer(AlertScoringStrategy):
     @staticmethod
     def _validate(weights: Mapping[str, float]) -> dict[str, float]:
         """Weights must have the five expected names, be non-negative and add up to 1.0."""
+        # three checks: the right names, no negative weights, and a total of 100%
         if set(weights) != set(DEFAULT_WEIGHTS):
             raise ValueError(f"weights must define exactly {sorted(DEFAULT_WEIGHTS)}")
         if any(w < 0 for w in weights.values()):
@@ -78,6 +79,7 @@ class UrgencyScorer(AlertScoringStrategy):
 
     def explain(self, alert: Alert) -> dict[str, float]:
         """Points each factor contributed to the urgency score."""
+        # more cases means more urgent, but only up to the cap
         volume = min(alert.cases, self.CASE_CAP) / self.CASE_CAP * 100
         delay = 100 - alert.timeliness_score          # larger delay -> more urgent
         return {
@@ -109,13 +111,16 @@ class Timeliness717Scorer(AlertScoringStrategy):
 
     def __init__(self, base: AlertScoringStrategy | None = None) -> None:
         """Wrap another scorer (the weighted risk scorer by default) and prepare the 7-1-7 evaluator."""
+        # this scorer HAS another scorer inside it (composition)
         self._base = base or WeightedRiskScorer()
         self._eval = Timeliness717()
 
     def explain(self, alert: Alert) -> dict[str, float]:
         """The base scorer's explanation plus a line for the 7-1-7 escalation."""
+        # start from the base scorer's breakdown
         parts = dict(self._base.explain(alert))
         r = self._eval.evaluate(alert)
+        # count steps that were definitely late (an open response is not counted)
         missed = sum(1 for ok in (r.detect_met, r.notify_met, r.respond_met) if ok is False)
         parts["7-1-7 escalation"] = round(missed * self.PENALTY, 2)
         return parts

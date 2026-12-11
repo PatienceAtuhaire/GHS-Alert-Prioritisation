@@ -29,7 +29,9 @@ class CaseRepository(ABC):
 
     def next_id(self) -> str:
         """The next free reference, e.g. RPT-0004."""
+        # take the number part of each existing reference (RPT-0004 gives 4)
         nums = [int(c.case_id.split("-")[-1]) for c in self.all() if c.case_id.split("-")[-1].isdigit()]
+        # next number, with leading zeros
         return f"RPT-{(max(nums) + 1 if nums else 1):04d}"
 
 
@@ -57,6 +59,7 @@ class JsonCaseRepository(CaseRepository):
 
     def _read(self) -> dict[str, dict]:
         """Read the file into a dict keyed by reference (empty if no file yet)."""
+        # no file yet means no cases
         if not self._path.exists():
             return {}
         try:
@@ -73,6 +76,7 @@ class JsonCaseRepository(CaseRepository):
         data = self._read()
         data[case.case_id] = case.to_dict()
         self._path.parent.mkdir(parents=True, exist_ok=True)
+        # write to a temporary file first
         tmp = self._path.with_suffix(".tmp")
         tmp.write_text(json.dumps(list(data.values()), indent=1), encoding="utf-8")
         tmp.replace(self._path)                       # atomic swap: a crash cannot leave half a file

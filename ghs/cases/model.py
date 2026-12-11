@@ -41,6 +41,7 @@ class PrivacyGuard:
     @classmethod
     def check(cls, text: str) -> str:
         """Return the text trimmed, or raise ValueError if it contains a phone number or e-mail address."""
+        # a long run of digits looks like a phone number; name@site.com looks like an e-mail
         if cls._PHONE.search(text) or cls._EMAIL.search(text):
             raise ValueError("Please remove phone numbers and e-mail addresses. Describe what happened without personal details.")
         return text.strip()
@@ -57,6 +58,7 @@ class Assessment:
         """Reject any rating outside 1 to 5."""
         for name in ("severity", "spread", "vulnerability"):
             v = getattr(self, name)
+            # must be a whole number from 1 to 5 (True/False are not accepted)
             if isinstance(v, bool) or not isinstance(v, int) or not 1 <= v <= 5:
                 raise ValueError(f"{name} must be a whole number from 1 to 5, got {v!r}")
 
@@ -109,6 +111,7 @@ class AlertCase:
 
     def __post_init__(self) -> None:
         """Clean the description (no personal data), check the report is complete and start the workflow."""
+        # refuse personal contact details before anything is stored
         self.description = PrivacyGuard.check(self.description)
         if not self.description:
             raise ValueError("Please describe what is happening")
@@ -116,8 +119,10 @@ class AlertCase:
             raise ValueError("Region and district are required")
         if isinstance(self.cases, bool) or not isinstance(self.cases, int) or self.cases < 0:
             raise ValueError("Number affected must be a whole number, zero or more")
+        # an outbreak cannot start tomorrow
         if self.onset > local_date(self.received_at):
             raise ValueError("The start date cannot be in the future")
+        # when a saved case is loaded, its history is replayed step by step so every move is checked again
         replay, self.events = list(self.events), []
         self.workflow = AlertWorkflow(stage=Stage.RECEIVED, history=[Transition(Stage.RECEIVED, self.received_at)])
         for ev in replay:
@@ -131,6 +136,7 @@ class AlertCase:
 
     def record(self, event: CaseEvent) -> None:
         """Add an event to the history and, if it changes the stage, move the workflow (illegal moves raise ValueError)."""
+        # the workflow refuses any move that is not allowed
         if event.changes_stage:
             self.workflow.advance(event.to_stage, event.note, event.at)
         self.events.append(event)
@@ -144,6 +150,7 @@ class AlertCase:
     @property
     def verification_rating(self) -> int:
         """1-5 confidence: grows as the report is confirmed by more people."""
+        # a positive lab result gives the highest confidence; a negative one lowers it
         if self.lab is LabResult.POSITIVE:
             return 5
         base = {Stage.RECEIVED: 1, Stage.DESK_VERIFIED: 2}.get(self.stage, 4)
@@ -152,19 +159,24 @@ class AlertCase:
     # ---- bridge to the scoring model ---------------------------------
     def notification_hours(self, now: datetime) -> float:
         """Hours from report received until the call desk verified it (still counting if not yet verified)."""
+        # notification time = how long the call desk took to verify
         done = self.reached_at(Stage.DESK_VERIFIED)
         return round(((done or now) - self.received_at).total_seconds() / 3600, 2)
 
     def to_alert(self, now: datetime) -> Alert | None:
         """Scorable Alert, or None until a first assessment exists / if dismissed."""
+        # not scorable until the call desk has assessed it, and never if dismissed
         if self.assessment is None or self.stage is Stage.DISMISSED:
             return None
         days_respond = None
         if self.stage is Stage.CLOSED and self.response_completed_at:
+            # the response clock starts when the call desk verified the report
             start = self.reached_at(Stage.DESK_VERIFIED) or self.received_at
             days_respond = round(max(0.0, (self.response_completed_at - start).total_seconds() / 86400), 2)
+        # the further along the workflow, the more confirmed the alert is
         status = (VerificationStatus.RISK_ASSESSED if self.stage.order >= Stage.DISTRICT_VERIFIED.order
                   else VerificationStatus.VERIFIED if self.stage is Stage.DESK_VERIFIED else VerificationStatus.UNVERIFIED)
+        # build the Alert that the scoring model understands (it checks every value again)
         return Alert(
             alert_id=self.case_id, district=self.district, signal_type=self.signal_type, cases=self.cases,
             notification_hours=self.notification_hours(now), severity=self.assessment.severity, spread=self.assessment.spread,
@@ -175,6 +187,7 @@ class AlertCase:
     # ---- persistence -------------------------------------------------
     def to_dict(self) -> dict:
         """Plain dictionary for saving to JSON."""
+        # turn the case into plain dictionaries and lists so it can be saved
         a = self.assessment
         return {"case_id": self.case_id, "signal_type": self.signal_type, "description": self.description, "region": self.region,
                 "district": self.district, "subcounty": self.subcounty, "setting": self.setting, "channel": self.channel,

@@ -18,6 +18,7 @@ from .icons import ic, tile
 
 def badge(level: str) -> str:
     """Coloured pill for a priority level, e.g. a red 'Critical' with a warning icon."""
+    # each priority level has its own colours and icon (see theme.py)
     colour, bg, border, icon, _ = t.PRI[level]
     return (f'<span class="badge" style="background:{bg};color:{colour};border:1px solid {border}">'
             f'{ic(icon, 13, colour, 2.6)}{level}</span>')
@@ -36,6 +37,7 @@ def section(icon: str, title: str, sub: str = "", bg: str = t.TINT, fg: str = t.
 
 def kpi(icon: str, label: str, value: str, sub: str, level: str | None = None, accent: str = t.BRAND) -> str:
     """One headline number. Pass `level` ('Critical', 'High', ...) to tint the card in that priority's colour."""
+    # a priority level tints the whole card
     if level:
         colour, bg, border, _, _ = t.PRI[level]
         return (f'<div class="kpi" style="background:{bg};border-color:{border}">{tile(icon, "#fff", colour)}'
@@ -61,6 +63,7 @@ def topbar(title: str, subtitle: str, tags: Iterable[tuple[str, str]] = (), acti
     st.markdown(f'<div class="topbar"><div class="logo">{ic("shield", 30, t.BRAND, 2.2)}</div><div><h1>{title}</h1><p>{subtitle}</p></div>'
                 f'<div class="right">{right}</div></div><div class="stripe"></div>', unsafe_allow_html=True)
     if active is not None:
+        # imported here to avoid a circular import
         from .case_view import journey  # imported here to avoid a circular import
         journey(active, compact=True)
 

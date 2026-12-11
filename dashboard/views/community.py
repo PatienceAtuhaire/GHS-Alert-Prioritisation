@@ -25,6 +25,7 @@ def render_report(service: CaseService) -> None:
                 f'This form is for reporting suspected outbreaks and community health concerns.</p></div></div>', unsafe_allow_html=True)
 
     section("bell", "What is happening?", "Choose the closest match and describe it in your own words")
+    # a form sends all answers together when the button is pressed, then empties itself
     with st.form("community_report", clear_on_submit=True):
         c1, c2 = st.columns(2)
         kind = c1.selectbox("What did you see or hear about?", [label for label, _ in SIGNAL_CHOICES],
@@ -47,11 +48,13 @@ def render_report(service: CaseService) -> None:
     # ---- save the report; show a friendly message if the input was not acceptable
     if sent:
         try:
+            # the service refuses empty text, future dates, and phone numbers or e-mail addresses
             case = service.submit(signal_type=dict(SIGNAL_CHOICES)[kind], description=text, region=region, district=district,
                                   cases=int(affected), onset=onset, subcounty=subcounty, setting=setting)
         except ValueError as error:                      # e.g. empty description, future date, phone number typed in
             callout("alert", "Please fix this", str(error), "warn")
         else:
+            # remember the reference so it can be shown below and pre-filled on the tracking page
             st.session_state["last_ref"] = case.case_id
 
     # ---- confirmation with the reference number to keep
@@ -76,11 +79,13 @@ def render_track(service: CaseService) -> None:
     if not reference.strip():
         return
     try:
+        # returns only stages and dates, never internal notes
         result = service.track(reference)
     except KeyError:
         callout("alert", "We could not find that reference", "Please check the number and try again.", "warn")
         return
 
+    # green tick only when the response was completed
     finished = result["stage"] in (Stage.CLOSED, Stage.DISMISSED)
     callout("check-circle" if finished else "clock", result["message"], f'{result["signal"]} · {result["district"]}',
             "good" if result["stage"] is Stage.CLOSED else "")

@@ -43,20 +43,26 @@ class CaseAction(ABC):  # noqa: B024 - declarative base: subclasses only set cla
 
         Raises PermissionError if the role may not do this, ValueError if a required note/input is missing or the note holds personal data.
         """
+        # rule 1: this role may do this action at this stage
         if not self.available(role, case):
             raise PermissionError(f"{role.value} cannot '{self.label}' a case that is '{case.stage.value}'")
+        # rule 2: notes must not hold personal contact details
         note = PrivacyGuard.check(note or "")
+        # rule 3: some actions need a short reason
         if self.requires_note and not note:
             raise ValueError("Please add a short note explaining this decision")
         if self.needs_assessment and assessment is None:
             raise ValueError("Please complete the assessment")
         if self.needs_lab and lab is None:
             raise ValueError("Please choose a lab result")
+        # save the officer's ratings or the lab result on the case
         if assessment is not None and self.needs_assessment:
             case.assessment = assessment
         if lab is not None and self.needs_lab:
             case.lab = lab
+        # record who did what, when, and the stage change
         event = CaseEvent(now, role, self.key, case.stage, self.to_stage or case.stage, note)
+        # recording the event also moves the workflow to the next stage
         case.record(event)
         self._after(case, now)
         return event
@@ -141,12 +147,14 @@ class PermissionPolicy:
 
     def __init__(self, actions: Sequence[CaseAction] | None = None) -> None:
         """Use the given actions, or every standard action when none are given."""
+        # the standard actions, in the order people meet them
         self._actions: list[CaseAction] = list(actions) if actions else [
             DeskVerify(), DeskDismiss(), DistrictVerify(), DistrictDismiss(), Escalate(),
             StartResponse(), CloseCase(), RecordLabResult()]
 
     def get(self, key: str) -> CaseAction:
         """Find an action by its key, e.g. 'desk_verify'."""
+        # look through the list for the matching key
         for a in self._actions:
             if a.key == key:
                 return a

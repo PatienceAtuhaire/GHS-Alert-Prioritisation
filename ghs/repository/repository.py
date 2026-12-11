@@ -49,22 +49,27 @@ class CsvAlertRepository(AlertRepository):
         """Parse the CSV, validate each row and return the good alerts plus the errors."""
         report = LoadReport()
         try:
+            # pandas reads the file or upload
             df = pd.read_csv(self._source)
         except FileNotFoundError:
             raise
         except Exception as exc:                      # malformed file
             raise ValueError(f"Could not parse CSV: {exc}") from exc
+        # every required column must be present
         missing = [c for c in REQUIRED if c not in df.columns]
         if missing:
             raise ValueError(f"CSV is missing required columns: {missing}")
+        # remember alert ids already read, to catch duplicates
         seen = set()
         for i, row in df.iterrows():
+            # spreadsheet line number: +1 for the header row, +1 because counting starts at 0
             line = i + 2
             try:
                 aid = str(row["alert_id"]).strip()
                 if aid in seen:
                     raise ValueError(f"duplicate alert_id {aid}")
                 seen.add(aid)
+                # optional columns are added only when they have a value
                 extra: dict[str, Any] = {}
                 if "days_to_respond" in df and pd.notna(row["days_to_respond"]):
                     extra["days_to_respond"] = float(row["days_to_respond"])
@@ -76,6 +81,7 @@ class CsvAlertRepository(AlertRepository):
                     extra["stage"] = str(row["stage"])
                 if "region" in df and pd.notna(row["region"]):
                     extra["region"] = str(row["region"])
+                # creating the Alert checks every value; bad rows raise an error
                 report.alerts.append(Alert(
                     alert_id=aid, district=row["district"], signal_type=row["signal_type"],
                     cases=row["cases"], notification_hours=row["notification_hours"],
@@ -83,5 +89,6 @@ class CsvAlertRepository(AlertRepository):
                     vulnerability=row["vulnerability"], verification=row["verification"],
                     days_to_detect=row["days_to_detect"], **extra))
             except (ValueError, TypeError) as exc:
+                # keep the reason and carry on with the next row
                 report.errors.append(f"Row {line}: {exc}")
         return report

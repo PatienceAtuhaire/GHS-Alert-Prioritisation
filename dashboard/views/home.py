@@ -43,6 +43,7 @@ def render(service: CaseService, pages: dict[Role, st.Page], can_seed: bool = Tr
 
     # ---- one card per role, two rows of three
     section("users", "Choose where to go", "In the order a report travels")
+    # the six steps of the journey, shown as two rows of three cards
     steps = list(JOURNEY)
     for row in (steps[:3], steps[3:]):
         for column, (role, icon, _title, _description) in zip(st.columns(3), row, strict=True):
@@ -51,6 +52,7 @@ def render(service: CaseService, pages: dict[Role, st.Page], can_seed: bool = Tr
                             f'<div><b>{ROLE_META[role].title}</b><div style="color:{MUTED};font-size:.78rem">{WHO_FOR[role]}</div></div></div>',
                             unsafe_allow_html=True)
                 st.caption(ROLE_META[role].blurb)
+                # show an Open link only for screens this visitor is allowed to use
                 if role in pages:
                     st.page_link(pages[role], label=f"Open {ROLE_META[role].title}", icon=":material/arrow_forward:")
                 else:

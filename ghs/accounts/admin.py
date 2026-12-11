@@ -18,9 +18,11 @@ ROLES = {"call_desk": Role.CALL_DESK, "district": Role.DISTRICT, "lab": Role.LAB
 
 def main(argv: list[str]) -> int:
     """Create the account; return the exit code."""
+    # expect exactly: username, full name, role
     if len(argv) != 3 or argv[2] not in ROLES:
         print(__doc__)
         return 2
+    # typed at a hidden prompt, so it never shows on screen or in history
     password = getpass.getpass("Password: ")
     if password != getpass.getpass("Repeat password: "):
         print("Passwords do not match")
