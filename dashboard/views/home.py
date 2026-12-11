@@ -64,4 +64,9 @@ def render(service: CaseService, pages: dict[Role, st.Page], can_seed: bool = Tr
             service.seed_samples()
             st.rerun()
 
-    st.markdown('<div class="disc">Prototype on synthetic data. Supports, and does not replace, the judgement of health professionals.</div>', unsafe_allow_html=True)
+    if not cases and not can_seed:
+        st.write("")
+        callout("info", "No reports yet", "The system starts empty. When a community member shares a rumour or concern on "
+                "Public > Report a concern, it appears on the call desk and travels through the system from there.")
+
+    st.markdown('<div class="disc">Prototype. Supports, and does not replace, the judgement of health professionals.</div>', unsafe_allow_html=True)

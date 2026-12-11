@@ -45,9 +45,11 @@ pip install -r requirements.txt
 streamlit run dashboard/app.py
 ```
 
-Then open **Home**, press **Add 5 sample reports** (synthetic data), and follow a report through the menu:
-**Public > Report a concern**, **Response team > Call desk > District team > Laboratory > Regional centre**, then
-**Management > Command centre** (switch the data source to *Live reports*).
+The system starts **empty**: it runs on what the community reports, with no pre-loaded data. Open **Public > Report a concern**
+and share a rumour (as a community member would), then follow it through the menu:
+**Response team > Call desk > District team > Laboratory > Regional centre**, then
+**Management > Command centre**, which ranks and explains the live reports.
+To explore with sample reports and accounts instead, start with `GHS_DEMO_MODE=1` (PowerShell: `$env:GHS_DEMO_MODE=1`).
 
 ## Run the tests
 
@@ -101,9 +103,10 @@ administrator account. Setup then closes for good. The administrator signs in, o
 staff account (call desk, district, laboratory, regional centre, command centre, or more administrators). Nobody else can
 create accounts.
 
-By default the app runs in demonstration mode: the administrator gets an "Add sample accounts" button that creates one
-account per role with a shared demo password (shown on the sign-in page). For real use set `GHS_DEMO_MODE=0`; accounts can
-also be added with `python -m ghs.accounts.admin <username> "<Full name>" <admin|call_desk|district|lab|pheoc|analyst>`.
+By default the app runs in **open mode**: no sample data, no sample accounts. Start it with `GHS_DEMO_MODE=1` for demonstration mode, where the
+administrator gets an "Add sample accounts" button (one account per role, shared demo password shown on the sign-in page) and the
+Home and work desks offer "Add 5 sample reports". Accounts can also be added with
+`python -m ghs.accounts.admin <username> "<Full name>" <admin|call_desk|district|lab|pheoc|analyst>`.
 `GHS_DB` points the app at a different database file.
 
 ## Limits
@@ -115,4 +118,4 @@ large multi-server deployment. Phone numbers and e-mail addresses are rejected s
 ## Important note
 
 This is a demonstration system running on synthetic data. Scores support decision-making; they are not diagnoses or outbreak
-declarations. Before real use, set `GHS_DEMO_MODE=0`, choose strong administrator credentials and review the limits above.
+declarations. Before real use, keep open mode (the default), choose strong administrator credentials and review the limits above.

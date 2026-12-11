@@ -47,7 +47,7 @@ def human_age(since: datetime) -> str:
     return f"{int(seconds // 86400)} days ago"
 
 
-def render(service: CaseService, role: Role, actor: str = "") -> None:
+def render(service: CaseService, role: Role, actor: str = "", demo: bool = True) -> None:
     """Draw the work desk for one role: header, three numbers, then either the inbox or one open case."""
     info = ROLE_META[role]
     inbox = sorted(service.inbox(role), key=lambda case: case.received_at)      # oldest first: first come, first served
@@ -70,8 +70,9 @@ def render(service: CaseService, role: Role, actor: str = "") -> None:
     # ---- nothing in the system yet: offer sample data
     if not everyone:
         st.write("")
-        callout("info", "No reports yet", "Reports sent by the community appear here. To try the screens now, add a few sample reports (no personal data).")
-        if st.button("Add 5 sample reports", type="primary"):
+        callout("info", "No reports yet", "Reports sent by the community appear here as soon as someone shares a concern "
+                "(Public > Report a concern)." + (" To try the screens now, add a few sample reports (no personal data)." if demo else ""))
+        if demo and st.button("Add 5 sample reports", type="primary"):
             service.seed_samples()
             st.rerun()
         return

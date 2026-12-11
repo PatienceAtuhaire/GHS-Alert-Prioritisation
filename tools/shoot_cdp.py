@@ -1,6 +1,6 @@
 """Take signed-in screenshots of every screen by driving a private headless Edge through its debugging port.
 
-Needs the app running on GHS_BASE (default http://localhost:8765) in demonstration mode with an EMPTY database (start it with GHS_DB set to a new file and pass the same GHS_DB here): the script creates the administrator, adds the sample accounts and fills demo cases itself. Uses only the `websocket-client`
+Needs the app running on GHS_BASE (default http://localhost:8765) in demonstration mode (GHS_DEMO_MODE=1) with an EMPTY database (start it with GHS_DB set to a new file and pass the same GHS_DB here): the script creates the administrator, adds the sample accounts and fills demo cases itself. Uses only the `websocket-client`
 package and Edge itself, so nothing extra is downloaded.  Run:  python tools/shoot_cdp.py
 """
 from __future__ import annotations

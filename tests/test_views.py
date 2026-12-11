@@ -229,3 +229,30 @@ def test_admin_can_create_a_staff_account_from_the_accounts_screen():
     next(b for b in at.button if b.label == "Create account").click().run()
     no_errors(at)
     assert {u.username for u in at.session_state["auth"].list_users(at.session_state["admin"])} == {"boss", "desk.one"}
+
+
+# ---- open mode: the system starts empty and runs on community reports only
+def test_open_mode_has_no_sample_data_buttons_or_demo_source():
+    """Open mode has no sample data buttons or demo source."""
+    desk = app("from views import workdesk as views_workdesk\nviews_workdesk.render(service, Role.CALL_DESK, demo=False)")
+    no_errors(desk)
+    assert "No reports yet" in texts(desk) and not desk.button
+    centre = app("from views import command as views_command\nviews_command.render(service, demo=False)")
+    no_errors(centre)
+    assert not [r for r in centre.radio if r.label == "Where do the alerts come from?"]
+    assert "No scored alerts yet" in texts(centre)
+
+
+def test_open_mode_a_community_report_reaches_the_call_desk():
+    """Open mode: a community report reaches the call desk."""
+    body = (
+        "from views import workdesk as views_workdesk\n"
+        "import datetime\n"
+        "if not service.cases():\n"
+        "    service.submit(description='Many children with fever and rash in the village', district='Gulu', region='Acholi',\n"
+        "                   signal_type='Suspected measles', cases=6, onset=datetime.date.today())\n"
+        "views_workdesk.render(service, Role.CALL_DESK, demo=False)"
+    )
+    at = app(body)
+    no_errors(at)
+    assert "No reports yet" not in texts(at)

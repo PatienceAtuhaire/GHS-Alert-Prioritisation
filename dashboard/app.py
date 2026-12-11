@@ -29,7 +29,7 @@ st.set_page_config(page_title="GHS Alert Prioritisation Model", page_icon=":mate
 inject_css()
 
 DB = Path(os.environ.get("GHS_DB") or ROOT / "data" / "ghs.db")      # cases and accounts live in this one database file (GHS_DB overrides)
-DEMO_MODE = os.environ.get("GHS_DEMO_MODE", "1") != "0"           # demo accounts and sample-data buttons (turn off in real use)
+DEMO_MODE = os.environ.get("GHS_DEMO_MODE", "0") == "1"           # open mode by default: starts empty, runs on community reports. GHS_DEMO_MODE=1 adds sample accounts and data
 
 
 @st.cache_resource
@@ -75,7 +75,7 @@ def _desk_page(role: Role):
     """Build the page function for one role's work desk (all four desks share the same screen)."""
     def page() -> None:
         """Draw this role's work desk."""
-        workdesk.render(service, role, actor=user.username if user else "")
+        workdesk.render(service, role, actor=user.username if user else "", demo=DEMO_MODE)
     page.__name__ = f"desk_{role.name.lower()}"      # Streamlit needs a unique function name per page
     return page
 
@@ -105,7 +105,7 @@ if user and user.role in desk_titles:
 elif user and user.role is Role.ADMIN:
     work_pages[Role.ADMIN] = st.Page(lambda: accounts.render(auth, user, DEMO_MODE), title="Accounts", icon=_icon(Role.ADMIN), url_path="accounts")
 elif user and user.role is Role.ANALYST:
-    work_pages[Role.ANALYST] = st.Page(lambda: command.render(service), title="Command centre", icon=_icon(Role.ANALYST),
+    work_pages[Role.ANALYST] = st.Page(lambda: command.render(service, demo=DEMO_MODE), title="Command centre", icon=_icon(Role.ANALYST),
                                        url_path="command-centre")
 
 # ---- public pages (no account needed)

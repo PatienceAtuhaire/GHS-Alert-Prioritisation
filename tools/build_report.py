@@ -220,7 +220,7 @@ P("The first account is always the administrator, created on a first-run setup s
   "Accounts sit behind a UserRepository (abstract, with in-memory and SQLite versions). Passwords are never stored: hash_password applies a random 16-byte salt and 240,000 rounds of PBKDF2-HMAC-SHA256 and verify_password compares in constant time. "
   "AuthService answers a wrong password and an unknown username identically and locks an account for five minutes after five wrong attempts. Each account has one role (administrator, call desk, district, laboratory, regional centre or analyst), "
   "and the menu offers a signed-in person only their own screen; the public pages need no account. Cases and accounts share one SQLite file with transactional rows and parameterised SQL, and the audit log records which account acted. "
-  "Because the SQLite, JSON and in-memory case stores all extend CaseRepository, changing storage is one line. In demonstration mode the administrator can add five sample accounts with one button; a command-line tool with a hidden password prompt is the alternative.")
+  "Because the SQLite, JSON and in-memory case stores all extend CaseRepository, changing storage is one line. The system starts empty and runs on community reports; in demonstration mode (GHS_DEMO_MODE=1) the administrator can add five sample accounts with one button; a command-line tool with a hidden password prompt is the alternative.")
 
 # ------------------------------------------------------------------ 6 METHOD
 H("9. Data and Analytical Method")

@@ -46,7 +46,7 @@ from ui import (
 ROOT = Path(__file__).resolve().parents[2]      # project root (holds data/)
 
 
-def render(service: CaseService) -> None:
+def render(service: CaseService, demo: bool = True) -> None:
     """Draw the command centre: sidebar controls, then the four tabs."""
     header = st.container()          # filled once data is loaded, but drawn first so the page opens with its title
     # ------------------------------------------------------------------ sidebar (plain language)
@@ -57,13 +57,18 @@ def render(service: CaseService) -> None:
 
     with st.expander(":material/tune:  Settings: data source, scoring method, 7-1-7 targets, filters", expanded=False):
         sb_head("upload", "1. Your alerts")
-        source = st.radio("Where do the alerts come from?", ["Demo data", "Live reports"], label_visibility="collapsed",
-                          help="Demo data = 12 synthetic alerts. Live reports = alerts created by the community form and the work desks.")
+        if demo:
+            source = st.radio("Where do the alerts come from?", ["Demo data", "Live reports"], label_visibility="collapsed",
+                              help="Demo data = 12 synthetic alerts. Live reports = alerts created by the community form and the work desks.")
+        else:
+            source = "Live reports"                                  # open mode: only what the community and staff have reported
+            st.caption("Showing live reports from the community and the work desks.")
         up = st.file_uploader("Upload a CSV file", type="csv", label_visibility="collapsed",
                               help="Needs columns: alert_id, district, signal_type, cases, notification_hours, severity, spread, vulnerability, "
                                    "verification, days_to_detect. Optional: days_to_respond, stage, region. Bad rows are listed, never silently dropped. "
-                                   "Leave empty to use the demo data.")
-        st.caption("No file? The demo data (12 synthetic alerts) is used.")
+                                   "Leave empty to use the live reports.")
+        if demo:
+            st.caption("No file? The demo data (12 synthetic alerts) is used.")
         sb_head("gauge", "2. How to score")
         name = st.selectbox("Scoring method", list(STRATEGIES), label_visibility="collapsed",
                             help="Weighted = balanced risk. Urgency = quick triage by severity, cases and delay. "
@@ -89,8 +94,12 @@ def render(service: CaseService) -> None:
     # ------------------------------------------------------------------ logic wiring
     audit = AuditLog(str(ROOT / "data" / "audit_log.jsonl"))
     try:
-        report = (CaseAlertRepository(service).load() if source == "Live reports"
-                      else CsvAlertRepository(up if up else str(ROOT / "data" / "alerts.csv")).load())
+        if up:
+            report = CsvAlertRepository(up).load()
+        elif source == "Live reports":
+            report = CaseAlertRepository(service).load()
+        else:
+            report = CsvAlertRepository(str(ROOT / "data" / "alerts.csv")).load()
     except Exception as exc:
         st.error(f"Could not load alerts: {exc}")
         st.stop()
@@ -99,7 +108,7 @@ def render(service: CaseService) -> None:
         with header:
             topbar("Command centre", "Which health alerts need attention first, and are we fast enough?", active=Role.ANALYST)
         callout("info", "No scored alerts yet", "Live reports appear here after the call desk has checked them and given a first assessment. "
-                "Choose Demo data in the sidebar to explore with sample alerts.")
+                "Start with Public > Report a concern." + (" Or choose Demo data in the settings." if demo else ""))
         return
 
     strategy = (WeightedRiskScorer(weights) if name == "Weighted Risk Score"
