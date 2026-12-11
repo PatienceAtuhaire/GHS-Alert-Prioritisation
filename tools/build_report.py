@@ -17,6 +17,9 @@ FONT = "Trebuchet MS"
 n = d.styles["Normal"]; n.font.name = FONT; n.font.size = Pt(12)
 n.element.rPr.rFonts.set(qn("w:eastAsia"), FONT); n.element.rPr.rFonts.set(qn("w:cs"), FONT)
 n.paragraph_format.space_after = Pt(4); n.paragraph_format.line_spacing = 1.5
+from docx.enum.style import WD_STYLE_TYPE
+_t1 = d.styles.add_style("TOC 1", WD_STYLE_TYPE.PARAGRAPH); _t1.base_style = d.styles["Normal"]
+_t1.font.size = Pt(10); _t1.paragraph_format.line_spacing = 1.0; _t1.paragraph_format.space_after = Pt(0)
 for _st in ("List Bullet", "Table Grid"):
     d.styles[_st].font.name = FONT
 
@@ -37,11 +40,42 @@ def shade(c, col):
     p = c._tc.get_or_add_tcPr(); x = OxmlElement("w:shd")
     x.set(qn("w:val"), "clear"); x.set(qn("w:color"), "auto"); x.set(qn("w:fill"), col); p.append(x)
 
+for _lvl, _size in ((1, 14), (2, 12)):                       # real Heading styles: the contents list, navigation pane and PDF bookmarks use them
+    _hs = d.styles[f"Heading {_lvl}"]
+    _hs.font.name = FONT; _hs.font.size = Pt(_size); _hs.font.bold = True; _hs.font.italic = False; _hs.font.color.rgb = RGBColor(0, 0, 0)
+    _hs.paragraph_format.keep_with_next = True; _hs.paragraph_format.line_spacing = 1.5
+    _hs.paragraph_format.space_before = Pt(6 if _lvl == 1 else 4); _hs.paragraph_format.space_after = Pt(3)
+    _rf = _hs.element.rPr.rFonts
+    for _a in ("w:asciiTheme", "w:hAnsiTheme", "w:eastAsiaTheme", "w:cstheme"): _rf.attrib.pop(qn(_a), None)
+    for _a in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"): _rf.set(qn(_a), FONT)
+
 def H(text, lvl=1):
     """Add a heading (level 1 is numbered and upper-case, level 2 is smaller)."""
-    p = d.add_paragraph(); p.paragraph_format.keep_with_next = True
-    p.paragraph_format.space_before = Pt(9 if lvl == 1 else 5); p.paragraph_format.space_after = Pt(3)
-    r = p.add_run(text.upper() if lvl == 1 else text); r.bold = True; r.font.color.rgb = RGBColor(0, 0, 0); r.font.size = Pt(14 if lvl == 1 else 12); r.font.name = FONT
+    d.add_paragraph(text.upper() if lvl == 1 else text, style=f"Heading {lvl}")
+
+def link(paragraph, url, text):
+    """Add a clickable hyperlink (blue, underlined) to a paragraph."""
+    rid = d.part.relate_to(url, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", is_external=True)
+    h = OxmlElement("w:hyperlink"); h.set(qn("r:id"), rid)
+    r = OxmlElement("w:r"); rpr = OxmlElement("w:rPr")
+    for tag, val in (("w:color", "0563C1"), ("w:u", "single")):
+        e = OxmlElement(tag); e.set(qn("w:val"), val); rpr.append(e)
+    sz = OxmlElement("w:sz"); sz.set(qn("w:val"), "20"); rpr.append(sz)
+    r.append(rpr); t = OxmlElement("w:t"); t.text = text; r.append(t); h.append(r); paragraph._p.append(h)
+
+def contents():
+    """A clickable table of contents (level-1 headings). Word fills in the page numbers when the fields are updated."""
+    p = d.add_paragraph(); p.paragraph_format.space_before = Pt(4); p.paragraph_format.space_after = Pt(2)
+    r = p.add_run("Contents (click a line to jump to it)"); r.bold = True; r.font.size = Pt(11)
+    p = d.add_paragraph(style="TOC 1")
+    for kind, text in (("begin", None), ("instr", 'TOC \\o "1-1" \\h \\z \\u'), ("separate", None), ("text", "Right-click here and choose Update Field to show the contents."), ("end", None)):
+        run = p.add_run()
+        if kind == "instr":
+            e = OxmlElement("w:instrText"); e.set(qn("xml:space"), "preserve"); e.text = text; run._r.append(e)
+        elif kind == "text":
+            run.text = text
+        else:
+            e = OxmlElement("w:fldChar"); e.set(qn("w:fldCharType"), kind); run._r.append(e)
 
 def P(text, lead=None, italic=False):
     """Add a justified paragraph, optionally starting with a bold lead-in."""
@@ -94,8 +128,14 @@ p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
 p.add_run("An object-oriented Python dashboard that ranks public-health alerts and measures them against the 7-1-7 target").italic = True
 T([["Student", "Atuhaire Patience (Access No. B41629, Reg. No. S26M19/059)", "Programme", "MSc Data Science and Analytics"],
    ["Course", "CSC8101 Object-Oriented Programming, Uganda Christian University", "Date", "December 2026"],
-   ["Source code", "GitHub: https://github.com/PatienceAtuhaire/GHS-Alert-Prioritisation", "Run", "streamlit run dashboard/app.py"]],
+   ["Source code", "GitHub: https://github.com/PatienceAtuhaire/GHS-Alert-Prioritisation", "Run", "Double-click run.bat (see GETTING_STARTED.md)"]],
   [2.3, 5.6, 2.3, 5.8], hdr=False, size=10)
+_cell = d.tables[0].cell(2, 1).paragraphs[0]
+for _r in list(_cell.runs): _r._r.getparent().remove(_r._r)
+_cell.add_run("GitHub: ").font.size = Pt(10)
+link(_cell, "https://github.com/PatienceAtuhaire/GHS-Alert-Prioritisation", "github.com/PatienceAtuhaire/GHS-Alert-Prioritisation")
+contents()
+
 
 H("1. Executive Summary")
 P("Public-health teams receive alerts that differ in severity, spread and verification, yet they are rarely triaged in a way that is explainable or reproducible. "
@@ -122,13 +162,9 @@ P("The Ministry of Health operates the Uganda Health Alert System (alerts.health
   "a prioritisation and timeliness-analytics layer that could sit behind it.", "Uganda context. ")
 
 
-P("Project alignment with the examination brief:").runs[0].bold = True
-for t in ["Functional Python software system with data-driven decision support (Sections 6, 9-10).",
-          "Strong application of classes, objects, abstraction, inheritance, encapsulation, composition and polymorphism (Sections 7-8).",
-          "Data processing, visualisation and algorithmic logic within a modular architecture (Sections 7, 9-10).",
-          "Interactive dashboard implemented with an external Python framework (Section 11).",
-          "Well-structured source code, documentation, testing and error handling (Section 12)."]:
-    B(t)
+P("Functional Python software with data-driven decision support (Sections 6, 9-10); classes, abstraction, inheritance, encapsulation, composition and polymorphism "
+  "(Sections 7-8); data processing, visualisation and algorithmic logic in a modular architecture (Sections 7, 9-10); an interactive dashboard built with an external "
+  "framework (Section 11); and structured code, documentation, testing and error handling (Section 12).", "Project alignment with the brief. ")
 H("3. Problem Statement")
 P("Surveillance teams receive many signals (suspected cholera, measles, anthrax, unusual deaths, viral haemorrhagic fever). Without a consistent "
   "prioritisation mechanism, manual triage is hard to standardise and does not communicate why one alert should be reviewed before another. "
@@ -237,14 +273,8 @@ P("Detect met if days to detect <= 7; notify met if hours <= 24; respond met if 
 # ------------------------------------------------------------------ 7 RESULTS
 H("10. System Results")
 P("The weighted model processes 12 alerts and produces 1 Critical, 5 High, 6 Moderate and 0 Low; mean score 62.43 and mean notification delay 24.75 h, "
-  "matching the reference prototype (Figure 4). Kisoro (viral haemorrhagic fever signal) ranks first.")
+  "matching the reference prototype (Figure 4). Kisoro (AL006, viral haemorrhagic fever signal, score 85.20) ranks first, followed by Fort Portal (AL010, 78.50) and Mbale (AL005, 74.90).")
 F("results.png", "Figure 4. Priority distribution and district risk scores (weighted strategy).", 9.5)
-T([["Rank", "Alert", "District", "Signal", "Score", "Priority"],
-   ["1", "AL006", "Kisoro", "Viral haemorrhagic fever signal", "85.20", "Critical"],
-   ["2", "AL010", "Fort Portal", "Unusual deaths", "78.50", "High"],
-   ["3", "AL005", "Mbale", "Unusual deaths", "74.90", "High"],
-   ["4", "AL004", "Mbarara", "Suspected cholera", "73.25", "High"],
-   ["5", "AL012", "Masaka", "Suspected cholera", "64.92", "High"]], [1.3, 1.8, 2.8, 6.4, 1.8, 2.4])
 H("10.1 Strategy comparison", 2)
 T([["Strategy", "Critical", "High", "Moderate", "Low", "Mean score", "Top 3 alerts"],
    ["Weighted risk", "1", "5", "6", "0", "62.43", "AL006, AL010, AL005"],
@@ -299,8 +329,7 @@ H("15. Future Enhancements")
 for t in ["Hosted database with backups, password reset and two-step sign-in.",
           "DHIS2 adapter and an intake adapter for the national reporting system; SMS notification.",
           "Calibrate disease-specific weights on historical alert outcomes.",
-          "Time-series anomaly detection as an extra scoring strategy.",
-          "Map visualisation, automated reporting and automated accessibility testing."]:
+          "Time-series anomaly detection, map visualisation and automated reporting."]:
     B(t)
 
 # ------------------------------------------------------------------ 13 CONCLUSION
@@ -324,8 +353,19 @@ for r in ["[1] Uganda Christian University, \"CSC8101: OOP with Python Project G
           "[11] Streamlit and pandas documentation, 2026."]:
     p = d.add_paragraph(r); p.paragraph_format.space_after = Pt(1)
     p.paragraph_format.line_spacing = 1.0; p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-    for run in p.runs: run.font.size = Pt(10)
+    for run in p.runs: run.font.size = Pt(9)
 
-d.save(os.path.join(HERE, "GHS-Alert-Prioritisation-Project-Report.docx"))
+OUT = os.path.join(HERE, "GHS-Alert-Prioritisation-Project-Report.docx")
+d.save(OUT)
 print("saved")
+
+# fill in the contents page numbers using Word (skipped quietly where Word is not installed)
+import subprocess
+_ps = ('$w=New-Object -ComObject Word.Application; $w.Visible=$false; $doc=$w.Documents.Open("%s"); '
+       '$doc.Fields.Update() | Out-Null; $doc.TablesOfContents.Item(1).Update(); $doc.Save(); '
+       'Write-Output ("pages: " + $doc.ComputeStatistics(2)); $doc.Close($false); $w.Quit()' % OUT)
+try:
+    print(subprocess.run(["powershell", "-NoProfile", "-Command", _ps], capture_output=True, text=True, timeout=120).stdout.strip())
+except Exception as _e:
+    print("contents not updated (Word not available):", _e)
 
