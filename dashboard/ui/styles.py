@@ -19,7 +19,8 @@ html, body, [class*="css"], .stApp { font-family: 'Nunito', 'Segoe UI', sans-ser
 header[data-testid="stHeader"] { background:#fff; border-bottom:1px solid $LINE; }   /* the top navigation menu lives here */
 .block-container { padding-top: 1rem !important; max-width: 1280px; }
 /* the Demo mode switch sits inside the top bar, so it never takes space from the page */
-.st-key-demo_mode { position:fixed; top:14px; right:9rem; z-index:1000100; width:auto; }
+.stAppDeployButton, [data-testid="stAppDeployButton"] { display:none !important; }   /* no Deploy button in a student submission */
+.st-key-demo_mode { position:fixed; top:14px; right:2rem; z-index:1000100; width:auto; }
 .st-key-demo_mode label p { font-size:.82rem; color:$MUTED; }
 
 /* ---------- page header (title banner + coloured stripe) ---------- */
