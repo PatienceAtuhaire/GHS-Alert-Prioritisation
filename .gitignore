@@ -7,5 +7,15 @@ data/cases.json
 data/audit_log.jsonl
 *.tmp
 ~$*
-pitch/*.mp4
+docs/presentation/*.mp4
 tools/demo/
+
+# Local environment and business data: never upload
+.venv/
+data/ghs.db
+data/ghs.db-*
+.env
+.env.*
+.vscode/
+.idea/
+Thumbs.db

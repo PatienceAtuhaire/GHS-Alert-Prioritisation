@@ -1,4 +1,4 @@
-"""Build pitch/GHS_Learning_Guide.mp4: a narrated, detailed learning video for students.
+"""Build docs/presentation/GHS_Learning_Guide.mp4: a narrated, detailed learning video for students.
 
 It teaches the project in order: the code map, the architecture, each OOP principle shown with the REAL code
 (read from the repository at build time, so the video can never drift from the source), a live-app walkthrough,
@@ -239,8 +239,8 @@ def title_frame(name, line1, line2, line3):
 
 
 CROP = DEMO / "crop"
-ARCH = ROOT / "docs" / "fig" / "arch.png"
-CLASSES = ROOT / "docs" / "fig" / "classes.png"
+ARCH = ROOT / "docs" / "report" / "fig" / "arch.png"
+CLASSES = ROOT / "docs" / "report" / "fig" / "classes.png"
 STEPS = "Chapter"
 
 # ---------------------------------------------------------------- the lesson
@@ -553,7 +553,7 @@ for i, ((img, _), job) in enumerate(zip(scenes, jobs, strict=True), 1):
 
 listing = WORK / "clips.txt"
 listing.write_text("".join(f"file '{c.as_posix()}'\n" for c in clips), encoding="utf-8")
-final = ROOT / "pitch" / "GHS_Learning_Guide.mp4"
+final = ROOT / "docs" / "presentation" / "GHS_Learning_Guide.mp4"
 subprocess.run([FFMPEG, "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listing), "-c:v", "copy",
                 "-af", "loudnorm=I=-16:TP=-1.5", "-ar", "48000", "-ac", "2", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(final)], check=True)
 print("saved", final, f"{final.stat().st_size / 1e6:.1f} MB", len(clips), "scenes")

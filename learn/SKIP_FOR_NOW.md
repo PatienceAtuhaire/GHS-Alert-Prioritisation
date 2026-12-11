@@ -20,7 +20,7 @@ The full project does more than teach OOP. It is a working system. On a **first 
 | `dashboard/ui/` (icons, styles, colours) | visual design |
 | `dashboard/views/login.py`, `setup.py`, `accounts.py` | screens for accounts |
 | `tests/test_views.py`, `test_icons.py` | testing screens |
-| `docs/`, `pitch/`, `tools/` | the report, decks, videos and the scripts that build them |
+| `docs/`, `tools/` | the report, proposal, presentations and the scripts that build them |
 
 ## When you are ready for more (in this order)
 1. `ghs/cases/actions.py`: the Command pattern

@@ -12,8 +12,8 @@ from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Emu, Inches, Pt
 
 HERE = Path(__file__).resolve().parent                # tools/: screenshots and slide images are kept in tools/demo
-PITCH = HERE.parent / "pitch"                           # finished decks and the video go to pitch/
-FIGURES = HERE.parent / "docs" / "fig"
+PITCH = HERE.parent / "docs" / "presentation"          # finished decks and videos go to docs/presentation/
+FIGURES = HERE.parent / "docs" / "report" / "fig"
 DEMO = HERE / "demo"
 CROP = DEMO / "crop"
 CROP.mkdir(exist_ok=True)

@@ -1,4 +1,4 @@
-"""Build pitch/GHS_Demo_Video.mp4: pitch-deck slides plus live-app scenes, with a spoken voice-over.
+"""Build docs/presentation/GHS_Demo_Video.mp4: pitch-deck slides plus live-app scenes, with a spoken voice-over.
 
 Steps: write scenes -> synthesise speech with Windows' built-in voice (PowerShell) -> make one clip per scene with
 ffmpeg -> join the clips. Needs: python-pptx output from build_deck.py, slide PNGs from export_slides.ps1,
@@ -92,7 +92,7 @@ for i, ((img, _), job) in enumerate(zip(scenes, jobs, strict=True), 1):
 
 listing = WORK / "clips.txt"
 listing.write_text("".join(f"file '{c.as_posix()}'\n" for c in clips), encoding="utf-8")
-final = HERE.parent / "pitch" / "GHS_Demo_Video.mp4"
+final = HERE.parent / "docs" / "presentation" / "GHS_Demo_Video.mp4"
 subprocess.run([FFMPEG, "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listing), "-c:v", "copy",
                 "-af", "loudnorm=I=-16:TP=-1.5", "-ar", "48000", "-ac", "2", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(final)], check=True)   # even, louder sound
 print("saved", final, f"{final.stat().st_size / 1e6:.1f} MB", len(clips), "scenes")

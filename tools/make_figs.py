@@ -7,7 +7,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
-HERE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs")     # figures are written to docs/fig
+HERE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "report")     # figures are written to docs/report/fig
 TEAL, DARK, INK = "#0E6B6B", "#094B4F", "#16292B"
 FILLS = {"ui": (DARK, "#fff"), "svc": ("#E0F2F1", INK), "core": ("#EAF1FB", INK), "dom": ("#FFF7DD", INK), "gov": ("#E8F5E9", INK)}
 EDGES = {"ui": DARK, "svc": TEAL, "core": "#1B6CA8", "dom": "#F9A825", "gov": "#2E7D32"}

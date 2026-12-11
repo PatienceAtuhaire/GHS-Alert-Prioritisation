@@ -1,4 +1,4 @@
-"""Build the course presentation (pitch/GHS_Course_Presentation.pptx), organised by the marking rubric.
+"""Build the course presentation (docs/presentation/GHS-Course-Presentation-Atuhaire-Patience.pptx), organised by the marking rubric.
 
 Run:  python tools/build_academic_deck.py
 Rubric areas used as the structure: OOP implementation (30), functionality (30), code quality (15), UI and usability (10),
@@ -47,7 +47,7 @@ box(s, 0, 0, 0.35, 7.5, fill=BRAND, shape=MSO_SHAPE.RECTANGLE)
 text(s, 1.0, 1.2, 11, 0.5, "CSC8101  OBJECT-ORIENTED PROGRAMMING WITH PYTHON  |  FINAL PROJECT", 15, True, "7FD1CC")
 text(s, 1.0, 1.9, 11.3, 1.9, ["GHS Alert Prioritisation Model", "Global Health Security"], 44, True, "FFFFFF", spacing=1.0)
 text(s, 1.0, 4.1, 11, 1.0, "An object-oriented decision-support dashboard that ranks public-health alerts and measures them against the 7-1-7 target.", 19, False, "CFE7E5")
-text(s, 1.0, 5.6, 11, 0.9, ["[Student name]   [Registration number]   [Programme]", "GitHub: [repository link]"], 15, False, "9CC7C4", spacing=1.3)
+text(s, 1.0, 5.6, 11, 0.9, ["Atuhaire Patience   |   Access No. B41629   |   Reg. No. S26M19/059", "MSc Data Science and Analytics, Uganda Christian University", "GitHub: github.com/PatienceAtuhaire/GHS-Alert-Prioritisation"], 15, False, "9CC7C4", spacing=1.3)
 
 # ============================================================ 2. problem, aim, objectives
 s = new_slide("Problem, aim and objectives", "Why the project exists and what it set out to do.", (
@@ -209,6 +209,6 @@ refs = ["[1] Uganda Christian University, \"CSC8101: OOP with Python Project Gui
         "[11] Streamlit and pandas documentation, 2026."]
 text(s, 0.6, 1.4, 12.1, 5.4, refs, 14, False, INK, spacing=1.3)
 
-out = PITCH / "GHS_Course_Presentation.pptx"
+out = PITCH / "GHS-Course-Presentation-Atuhaire-Patience.pptx"
 prs.save(out)
 print("saved", out, len(prs.slides), "slides")

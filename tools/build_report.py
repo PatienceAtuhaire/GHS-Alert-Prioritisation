@@ -1,4 +1,4 @@
-"""Builds docs/GHS_Final_Report.docx (python tools/build_report.py) (max 12 pages)."""
+"""Builds docs/report/GHS-Alert-Prioritisation-Project-Report.docx (python tools/build_report.py) (max 12 pages)."""
 import os
 from docx import Document
 from docx.shared import Pt, Cm, RGBColor
@@ -6,7 +6,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 
-HERE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs")     # the report and figures live in docs/
+HERE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "report")     # the report and figures live in docs/report/
 FIG = os.path.join(HERE, "fig")
 NAVY = RGBColor(0x0B, 0x25, 0x45)
 d = Document()
@@ -20,9 +20,11 @@ n.paragraph_format.space_after = Pt(4); n.paragraph_format.line_spacing = 1.5
 for _st in ("List Bullet", "Table Grid"):
     d.styles[_st].font.name = FONT
 
-# footer with page number
+# header (project name) and footer (student details and page number)
+hp = s.header.paragraphs[0]; hp.alignment = WD_ALIGN_PARAGRAPH.LEFT
+_h = hp.add_run("GHS Alert Prioritisation  |  Project Report"); _h.font.size = Pt(8)
 fp = s.footer.paragraphs[0]; fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-r = fp.add_run("CSC8101 — OOP with Python Project — Advent 2026  |  Page "); r.font.size = Pt(8)
+r = fp.add_run("Atuhaire Patience  |  Access No. B41629  |  Reg. No. S26M19/059  |  Page "); r.font.size = Pt(8)
 for t, txt in (("begin", None), (None, "PAGE"), ("end", None)):
     run = fp.add_run(); run.font.size = Pt(8)
     if t:
@@ -90,9 +92,9 @@ p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_form
 r = p.add_run("GHS Alert Prioritisation Model (Global Health Security)"); r.bold = True; r.font.size = Pt(16); r.font.color.rgb = NAVY
 p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
 p.add_run("An object-oriented Python dashboard that ranks public-health alerts and measures them against the 7-1-7 target").italic = True
-T([["Student", "[Name, Registration No.]", "Programme", "[Master's programme]"],
-   ["Course", "CSC8101, Faculty of Engineering, Design and Technology", "Date", "[Submission date]"],
-   ["Source code", "GitHub: [paste repository link here]", "Run", "streamlit run dashboard/app.py"]],
+T([["Student", "Atuhaire Patience (Access No. B41629, Reg. No. S26M19/059)", "Programme", "MSc Data Science and Analytics"],
+   ["Course", "CSC8101 Object-Oriented Programming, Uganda Christian University", "Date", "December 2026"],
+   ["Source code", "GitHub: https://github.com/PatienceAtuhaire/GHS-Alert-Prioritisation", "Run", "streamlit run dashboard/app.py"]],
   [2.3, 5.6, 2.3, 5.8], hdr=False, size=10)
 
 H("1. Executive Summary")
@@ -324,6 +326,6 @@ for r in ["[1] Uganda Christian University, \"CSC8101: OOP with Python Project G
     p.paragraph_format.line_spacing = 1.0; p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     for run in p.runs: run.font.size = Pt(10)
 
-d.save(os.path.join(HERE, "GHS_Final_Report.docx"))
+d.save(os.path.join(HERE, "GHS-Alert-Prioritisation-Project-Report.docx"))
 print("saved")
 

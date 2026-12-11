@@ -1,7 +1,7 @@
 # Export every slide of a deck as a 1920x1080 PNG (needs Microsoft PowerPoint).
-# Usage: export_slides.ps1 [-DeckName GHS_Pitch_Deck.pptx] [-OutFolder slides]
-param([string]$DeckName = "GHS_Pitch_Deck.pptx", [string]$OutFolder = "slides")
-$deck = Join-Path (Join-Path $PSScriptRoot "..\pitch") $DeckName
+# Usage: export_slides.ps1 [-DeckName GHS-Pitch-Deck.pptx] [-OutFolder slides]
+param([string]$DeckName = "GHS-Pitch-Deck.pptx", [string]$OutFolder = "slides")
+$deck = Join-Path (Join-Path $PSScriptRoot "..\docs\presentation") $DeckName
 $out = Join-Path $PSScriptRoot ("demo\" + $OutFolder)
 New-Item -ItemType Directory -Force $out | Out-Null
 $ppt = New-Object -ComObject PowerPoint.Application

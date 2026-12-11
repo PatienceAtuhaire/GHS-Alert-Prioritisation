@@ -1,4 +1,4 @@
-"""Build the business pitch deck (pitch/GHS_Pitch_Deck.pptx) and the narration script (tools/demo/narration.json).
+"""Build the business pitch deck (docs/presentation/GHS-Pitch-Deck.pptx) and the narration script (tools/demo/narration.json).
 
 Run:  python tools/build_deck.py
 Screenshots come from tools/demo/*.png (taken by tools/shoot_cdp.py). The same narration is used as speaker notes
@@ -25,7 +25,7 @@ text(s, 1.0, 4.2, 10.5, 1.0, "GHS Alert Prioritisation Model: from a community r
      19, False, "CFE7E5")
 box(s, 1.0, 5.6, 4.6, 0.55, fill=BRAND)
 text(s, 1.0, 5.6, 4.6, 0.55, "Pitch deck and live demo", 15, True, "FFFFFF", PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
-text(s, 1.0, 6.7, 11, 0.4, "CSC8101 Object-Oriented Programming with Python  |  Demonstration on synthetic data", 12, False, "9CC7C4")
+text(s, 1.0, 6.7, 11, 0.4, "Presented by Atuhaire Patience  |  MSc Data Science and Analytics, Uganda Christian University  |  Synthetic data", 12, False, "9CC7C4")
 
 # ================================================================ 2. problem
 s = new_slide("Outbreaks grow while the signal waits in a queue",
@@ -172,7 +172,7 @@ for i, (h, b) in enumerate(asks):
     text(s, x + 0.2, 4.35, 3.2, 1.2, b, 14, False, "CFE7E5")
 text(s, 1.0, 6.2, 11.3, 0.5, "Thank you. Live demonstration available on request.", 18, False, "9CC7C4")
 
-out = PITCH / "GHS_Pitch_Deck.pptx"
+out = PITCH / "GHS-Pitch-Deck.pptx"
 prs.save(out)
 (DEMO / "narration.json").write_text(json.dumps(NARRATION, indent=1), encoding="utf-8")
 print("saved", out, len(prs.slides), "slides")
